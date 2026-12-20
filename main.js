@@ -38,6 +38,7 @@ const trackIds=Object.values(songs).sort((a,b)=>b.date.localeCompare(a.date)).ma
 const order=[4,11,12,9,5,7,...trackIds.filter(id=>![4,11,12,9,5,7].includes(id))];
 let current=4,muteMini=false,started=false,autoToast,timelineYear='',descending=false,timelinePage=0,tab=0;
 let saved=new Set;try{saved=new Set(JSON.parse(localStorage.getItem('hearDior.love')||'[]'))}catch{}
+const music=musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEvent,songRow,clip,fav,norm,listen,updateControls,choose,current:()=>current,english:document.documentElement.lang==='en'});
 function toast(msg){const el=$('#toast');(pop.open?inside:document.body).append(el);el.innerHTML=msg;el.classList.add('on');clearTimeout(autoToast);autoToast=setTimeout(()=>{el.classList.remove('on');$("#site").append(el)},3600)}
 function fav(id){return `<button class="round ${saved.has(id)?'loved':''}" data-save="${id}" aria-label="${saved.has(id)?'取消收藏':'加入收藏'}" aria-pressed="${saved.has(id)}">${ic('heart')}</button>`}
 function flipSave(id){
@@ -68,22 +69,30 @@ function updateControls(){
  let heart=$('[data-action=nowheart]'),yes=saved.has('s'+current);
  heart.classList.toggle('loved',yes);heart.setAttribute('aria-pressed',yes);heart.setAttribute('aria-label',yes?'取消收藏当前歌曲':'收藏当前歌曲');
  updButton($('[data-action=mute]'),aud.muted?'muted':'sound',aud.muted?'打开声音':'静音');
- checkMini()
+ music.draw();checkMini()
 }
 function checkMini(){$('.mini').hidden=!started||muteMini||aud.paused||$('#deck').getBoundingClientRect().bottom>72}
-function fail(){if(controller.signal.aborted)return;if(started)toast('暂时无法试听　'+link('在 Apple Music 打开',songs[current].url));updateControls()}
+function fail(){if(controller.signal.aborted)return;if(started&&!music.isCurrentVideo())toast('暂时无法试听　'+link('在 '+music.service(songs[current])+' 打开',songs[current].url));updateControls()}
 function choose(id,play=true){
- current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;if(!prior||play||aud.getAttribute("src")!==s.src)aud.src=s.src;
+ current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;music.deck(s);
+ if(music.isVideo(s)){
+   aud.pause();started=false;
+   if(aud.hasAttribute('src')){aud.removeAttribute('src');aud.load()}
+   if(play)music.showVideo(s);
+   updateControls();return;
+ }
+ if($('#songVideo'))pop.close();
+ if(aud.getAttribute('src')!==s.src)aud.src=s.src;
  wave();if(play){started=true;muteMini=false;aud.muted=false;aud.play().catch(e=>{if(e.name!=='AbortError')fail()})}updateControls()
 }
-function toggle(){if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current);return}aud.play().catch(fail)}
+function toggle(){if(music.isCurrentVideo()){music.showVideo(songs[current]);return}if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current);return}aud.play().catch(fail)}
 function advance(by){choose(order[(order.indexOf(current)+by+order.length)%order.length])}
 for(let type of ['play','pause','volumechange','ended'])listen(aud,type,updateControls)
 for(let type of ['timeupdate','loadedmetadata','durationchange'])listen(aud,type,sync)
 listen(aud,'ended',()=>{aud.currentTime=0;started=false;checkMini()})
 $('#seek').oninput=e=>{if(aud.duration)aud.currentTime=aud.duration*e.target.value/1000};
 function clip(id){return `<button class="round clip" data-track="${id}" aria-label="试听">${ic('play')}</button>`}
-function eventImg(e){return e.photos[0]?.key||e.clips[0]?.key||(e.song!=null?'s'+e.song:null)}
+function eventImg(e){return e.photos[0]?.key||e.clips[0]?.key||(e.song!=null?songs[e.song].img:null)}
 function row(e){let img=eventImg(e);return `<article class="event"><div class="date">${date(e.date)}<small>${e.kind}</small></div>
 <div class="story">${img?`<img ${e.uncropped?'style="object-fit:contain"':''} src="img/${img}.jpg" loading="lazy" alt="">`:''}<div><h3><button data-event="${e.id}">${esc(e.title)}</button></h3><p>${esc(e.summary)}</p><div class="byline">${link(e.sources[0].name,e.sources[0].url)} ${e.song!=null?`<button data-track="${e.song}">${ic('play')}试听</button>`:''}
 <button data-event="${e.id}">查看详情 ${ic('more')}</button></div></div></div>${fav(e.id)}</article>`}
@@ -148,10 +157,10 @@ listen(historyBody,'click',ev=>{
 })
 showHistory(location.hash==='#timeline')
 
-const moods=[['初次见面',4,11,9,5,7],['想念一个人',47,12,3,1,10,0],['留给自己',13,14,15,2,16],['和朋友一起',27,32,17,34,29],['回家过年',30,24,25,28,23]];
+const moods=[['初次见面',4,11,9,5,7],['想念一个人',47,12,3,1,10,0],['留给自己',13,14,15,2,16],['和朋友一起',27,32,17,34,29],['和你在现场',70,69,73,71,72,67],['翻唱时光',53,54,55,57,59,60],['更多合作',48,49,50,65,66,64],['回家过年',30,24,25,28,23,64]];
 function renderMusic(){
  $('#vibes').innerHTML=moods.map((a,i)=>`<button data-mood="${i}" aria-pressed="${i===tab}">${a[0]}</button>`).join('');
- $('#albums').innerHTML=moods[tab].slice(1).map(id=>`<div class="album"><button data-song="${id}"><img loading="lazy" src="img/s${id}.jpg" alt="">${esc(songs[id].title)}</button>${clip(id)}<small>${date(songs[id].date)}</small></div>`).join('');
+ $('#albums').innerHTML=moods[tab].slice(1).map(id=>`<div class="album"><button data-song="${id}"><img loading="lazy" src="img/${songs[id].img}.jpg" alt="">${esc(songs[id].title)}</button>${clip(id)}<small>${date(songs[id].date)} · ${music.label(songs[id])}</small></div>`).join('');
  updateControls()
 }
 const tour=[['云顶','云星剧场','2025-12-13'],['美里','美里室内体育馆','2026-03-14'],['新加坡','The Star Theatre','2026-03-28'],['台北','Zepp New Taipei','2026-04-16','2026-04-17'],['巴厘岛','Lotus Pond, GWK','2026-06-06'],['槟城','Setia SPICE Arena','2026-06-27'],['悉尼','Roundhouse','2026-08-25'],['墨尔本','Forum Melbourne','2026-08-27'],['伦敦','Clapham Grand','2026-09-02'],['香港','麦花臣场馆','2026-10-03','2026-10-04'],['吉隆坡','Unifi Arena','2026-12-12','2026-12-13']];
@@ -178,12 +187,12 @@ function renderTour(i,n=0){
  paintTourPicture()
 }
 
-function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)}</small></span></button>${fav('s'+id)}</div>`}
+function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)} · ${music.label(s)}</small></span></button>${fav('s'+id)}</div>`}
 function smallEvent(e){return `<div class="row"><button class="result" data-event="${e.id}"><span><small>${date(e.date)} · ${e.kind}</small>${esc(e.title)}</span></button>${fav(e.id)}</div>`}
 let stack=[],page=null;
 function modal(title,body,load){
  if($('#toast'))$('#site').append($('#toast'));
- if(pop.open&&page)stack.push({...page,scroll:pop.scrollTop,term:$('#query')?.value});
+ if(pop.open&&page&&!$("#songVideo"))stack.push({...page,scroll:pop.scrollTop,term:$('#query')?.value});
  page={title,body,load};
  inside.innerHTML=`<div class="modalHead">${stack.length?`<button class="round" aria-label="返回" data-action="back">${ic('back')}</button>`:''}<h2 id="popTitle">${title}</h2><button class="round" aria-label="关闭" data-action="close">${ic('x')}</button></div><div class="modalBody">${body}</div>`;
  inside.querySelectorAll('[data-save]').forEach(el=>el.outerHTML=fav(el.dataset.save));
@@ -229,7 +238,7 @@ function detail(id,moment=false){
  <div class="sectionTop"><span class="date">${date(e.date)}${e.storyPart?'　·　创作日记 0'+e.storyPart:''}</span>${fav(id)}</div>
  <h3>${esc(e.title)}</h3><p>${esc(e.body)}</p>${id==='airport'?films:''}${pictures}
  ${e.onStage?`<p>${esc(e.onStage)}</p>`:''}<p>${esc(e.more).replaceAll('\n\n','</p><p>')}</p>${e.setlist?.length?`<p class="setSummary">现场选曲　${e.setlist.map(esc).join(' · ')}</p>`:''}${e.note?`<small class="basis">${esc(e.note)}</small>`:''}
- ${teamPath(id)}${personalPath(id)}${id==='airport'?'':films}${e.feature?`<button class="toSH" data-action="shanghai">回看上海时装周手记 ${ic('more')}</button>`:''}${e.song!=null?songRow(e.song):''}
+ ${teamPath(id)}${personalPath(id)}${id==='airport'?'':films}${e.feature?`<button class="toSH" data-action="shanghai">回看上海时装周手记 ${ic('more')}</button>`:''}${e.song!=null?songRow(e.song):''}${(e.also||[]).map(songRow).join('')}
  ${credits.length?`<div class="credits">${credits.map(a=>link(a.name,a.url,a.url.includes('instagram.com')?'ig':a.url.includes('youtube.com')?'yt':'link')).join('')}</div>`:''}
  ${moment?momentControls(id):next||other?`<div class="moreStory"><small>${next?'沿着故事读下去':'下一条记录'}</small>${smallEvent(next||other)}</div>`:''}
  </div>`)
@@ -443,11 +452,7 @@ let touchStart;
 listen(pop,'touchstart',e=>{touchStart=e.touches[0].clientX},{passive:true})
 listen(pop,'touchend',e=>{if(e.target.matches('.fullPhoto')&&Math.abs(e.changedTouches[0].clientX-touchStart)>55)shiftPhoto(e.changedTouches[0].clientX>touchStart?-1:1)},{passive:true})
 
-function songPage(id){
- let s=songs[id],stories=events.filter(e=>e.song==id).sort((a,b)=>Number(b.date===s.date)-Number(a.date===s.date));
- modal('歌曲故事',`<div class="reading"><div class="sectionTop"><span class="badge">${date(s.date)} · Apple Music 发行日</span>${fav('s'+id)}</div><div class="row"><img src="img/s${id}.jpg" alt="单曲封面" width="105" height="105" style="border-radius:10px"><div style="flex:1"><h3 style="margin:0 0 5px">${esc(s.title)}</h3><small>${esc(s.artist)}</small></div>${clip(id)}</div>
- <div class="links">${link('Apple Music 听完整版',s.url)} ${stories.flatMap(e=>e.sources).filter(a=>a.url.includes('youtube.com/watch')).slice(0,1).map(a=>link('观看相关影片',a.url,'yt')).join('')}</div><p>${esc(stories[0]?.body||'')}</p>${stories.map(smallEvent).join('')}</div>`)
-}
+function songPage(id){music.songPage(id)}
 function paintFaves(){
  let rows=[...saved].reverse().map(id=>id[0]==='s'&&songs[id.slice(1)]?songRow(id.slice(1)):quotes.some(q=>q.id===id)?quoteRow(quotes.find(q=>q.id===id)):eBy(id)?smallEvent(eBy(id)):'').join('');
  $('#favList').innerHTML=rows||`<div class="empty">${ic('heart')}<br>点亮爱心，把喜欢的歌曲、语录和故事留在这里。<br><button data-action="find">去看看她的作品</button></div>`;
@@ -460,15 +465,15 @@ function search(){
  let lines=q?quotes.filter(s=>norm(s.words+s.credit+(quoteSynonyms[s.id]||"")).includes(q)):[];
  let lead=q&&norm('上海时装周 上海接机 上海fashion week Shanghai Fashion Week').includes(q);
  let evs=q?events.filter(e=>norm([e.title,e.body,e.more,e.onStage,e.setlist,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' ')).includes(q)):[];
- let ids=q?order.filter(id=>norm([songs[id].title,songs[id].original,songs[id].artist,songs[id].date].join(' ')).includes(q)):order.slice(0,5);
+ let ids=q?order.filter(id=>norm([songs[id].title,songs[id].original,songs[id].artist,songs[id].alias||'',songs[id].date].join(' ')).includes(q)):order.slice(0,5);
  $('#results').innerHTML=`<div class="footnote">${q?ids.length+' 首歌曲 · '+evs.length+' 条记录 · '+lines.length+' 条语录'+(lead?' · 1 个专题':''):'从这几首歌开始'}</div>`+(posts?`<button class="result" data-findposts="${esc($('#query').value)}"><span>${ic('ig')} Instagram 手记<small>还有 ${posts} 篇相关帖文</small></span></button>`:'')+(lead?`<button class="result"  data-action="shanghai"><span>上海时装周与歌迷接机<small>专题 · 10 月 7 日至 15 日</small></span></button>`:'')+lines.map(quoteRow).join('')+ids.map(songRow).join('')+evs.map(smallEvent).join('')+(posts||lead||lines.length+ids.length+evs.length?'':'<div class="empty">没有匹配的记录，试试歌名、年份或城市。</div>');updateControls()
 }
 function credits(){
  modal('关于这份档案',`<div class="reading"><h3>听见大颖</h3><div class="archiveMaker">网站制作 <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>非官方歌迷站，整理至 2026 年 12 月 20 日。本站收录 ${events.length} 条公开记录、${order.length} 个试听版本和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
+ <p>非官方歌迷站，整理至 2026 年 12 月 20 日。本站收录 ${events.length} 条公开记录、${order.length} 个歌曲版本和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
  <p>约 2012 年来自她的回忆。加入频道、上传影像和正式发歌分别记载。没有具体日期的事情只写到年或月。采访、回忆和预告按页面提示阅读，平台之间可能存在时区差异。未公开、已删除或未能核实的发帖可能没有收录。</p>
  <div class="links">${link('大颖本人频道','https://www.youtube.com/@Diorlying/about') }${link('NUYOU 专访','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('《访问》人物特写','https://theinterview.asia/topic/217837/')}</div>
- <h3>音乐与影像</h3><p>封面和试听由 Apple Music 提供，点击歌名可访问发行页。试听需要网络，曲目可用性因地区而异。巡演照片按场次或城市标注，个别城市配有演出海报。主办方供图选自明确署名的媒体图集。歌手、工作室与 CK Star 发布的原片可以在各场详情中打开。Instagram 手记收录了主页上的 1,325 篇个人账号帖文、18 篇合作帖，以及一篇由当年报道保留入口的合唱。核对时主页显示 1,344 篇，逐项取到的不同链接为 1,343 条。另收的合唱是否对应差额，尚无法确认。部分原帖只能查看链接，配图、视频与正文仍可能有遗漏。点击详情内的照片可放大并查看出处。早期经历如无当年录像，会标明回顾时间，或配上相关作品和活动海报。视频封面连接到发布者的原片，个别平台可能需要登录。吉隆坡演唱会首夜组图由 CK Star Entertainment 提供。作品与影像版权归原权利人。</p>
+ <h3>音乐与影像</h3><p>试听和唱片封面由 Apple Music 或 Spotify 提供。现场、翻唱和合作也可通过 YouTube 观看，歌迷录像单独标记。试听需要网络，曲目可用性因地区而异。巡演照片按场次或城市标注，个别城市配有演出海报。主办方供图选自明确署名的媒体图集。歌手、工作室与 CK Star 发布的原片可以在各场详情中打开。Instagram 手记收录了主页上的 1,325 篇个人账号帖文、18 篇合作帖，以及一篇由当年报道保留入口的合唱。核对时主页显示 1,344 篇，逐项取到的不同链接为 1,343 条。另收的合唱是否对应差额，尚无法确认。部分原帖只能查看链接，配图、视频与正文仍可能有遗漏。点击详情内的照片可放大并查看出处。早期经历如无当年录像，会标明回顾时间，或配上相关作品和活动海报。视频封面连接到发布者的原片，个别平台可能需要登录。吉隆坡演唱会首夜组图由 CK Star Entertainment 提供。作品与影像版权归原权利人。</p>
  <div class="links">${link('吉隆坡 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('云顶 · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('新加坡 · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('槟城 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>收藏只存于当前浏览器和设备。全站无需注册。</p></div>`)
 }
 const actions={promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
@@ -477,7 +482,11 @@ const actions={promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fash
  search:()=>modal('搜索档案',`<label class="search">${ic('search')}<input type="search" id="query" aria-label="输入搜索词" placeholder="搜索歌名、语录、品牌、城市或日期" autocomplete="off"></label><div id="results"></div>`,()=>{$('#query').oninput=search;$('#query').focus();search()}),
  favorites:()=>modal('我的收藏','<div class="footnote">保存在此设备的浏览器中</div><div id="favList"></div>',paintFaves),
  videos:()=>modal('频道影像 · '+videos.length+' 条',`<div class="footnote">按大颖 YouTube 频道所示发布日期排列，点击前往原片。</div>`+videos.map(v=>`<a class="result" href="https://www.youtube.com/watch?v=${v.id}" rel="noreferrer" target="_blank">${ic('yt')}<span><small>${date(v.date)}</small>${esc(v.title)}</span></a>`).join('')),
- queue:()=>modal('播放列表 · '+order.length+' 首',`<div class="footnote">Apple Music 试听片段 · 点歌名打开歌曲故事</div>`+order.map(songRow).join('')),
+ audioShuffle:music.audioShuffle,queue:music.queue,latest:music.latest,recentTimeline:()=>{
+   pop.close();descending=true;timelineYear='';$('#kind').value='';
+   $('[data-action=sort] span').textContent=document.documentElement.lang==='en'?'Newest first':'从晚到早';
+   showHistory(true);timeline(true);$('#years').scrollLeft=0;$('#timeline').scrollIntoView();
+ },
  credits,close:()=>pop.close(),back,find:()=>{pop.close();$('#music').scrollIntoView()},menu:()=>menu(!$('#navMenu').classList.contains('open'))
 };
 function menu(expanded){$('#navMenu').classList.toggle('open',expanded);let btn=$('.menu');btn.setAttribute('aria-expanded',expanded);updButton(btn,expanded?'x':'menu',expanded?'收起导航':'展开导航')}
@@ -496,7 +505,7 @@ listen(document,'click',ev=>{
  if(d.song!=null)songPage(Number(d.song));
  if(d.track!=null){let n=Number(d.track);n===current?toggle():choose(n)}
  if(d.year!=null){timelineYear=d.year;timeline(true);$('#years [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}
- if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0}
+ if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0;$('#vibes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
  if(d.city!=null)renderTour(+d.city,+(d.night||0));
  if(d.tourpic!=null){photoAt=+d.tourpic;paintTourPicture();$('#thumbs [aria-pressed=true]').focus({preventScroll:true})}
  if(d.group!=null)albumPage(+d.group,true)
@@ -575,10 +584,10 @@ function openDeepLink(){
  const ref=location.hash.slice(1);
  if(ref==='timeline')showHistory(true);
  let id=ref==='pavilion'?'e219423618':ref;
- if(ref==='stagephotos')albumPage(4);else if(ref==='shanghai')shPage();else if(ref==='photos')albumPage();else if(ref==='instagram')feedIG();else if(ref==='fashion')fashionPage();else if(eBy(id))detail(id)
+ if(ref==='latest')music.latest();else if(ref==='songs')music.queue();else if(/^song-\d+$/.test(ref)&&songs[ref.slice(5)])songPage(+ref.slice(5));else if(ref==='stagephotos')albumPage(4);else if(ref==='shanghai')shPage();else if(ref==='photos')albumPage();else if(ref==='instagram')feedIG();else if(ref==='fashion')fashionPage();else if(eBy(id))detail(id)
 }
 listen(window,'hashchange',openDeepLink)
-listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||['photos','pavilion','instagram','fashion','shanghai','stagephotos'].includes(ref))history.replaceState(null,'',location.href.split('#')[0])})
+listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||/^song-\d+$/.test(ref)||['latest','songs','photos','pavilion','instagram','fashion','shanghai','stagephotos'].includes(ref))history.replaceState(null,'',location.href.split('#')[0])})
 if(!prior)openDeepLink()
 
 return function stop(){
@@ -629,6 +638,7 @@ const trackIds=Object.values(songs).sort((a,b)=>b.date.localeCompare(a.date)).ma
 const order=[4,11,12,9,5,7,...trackIds.filter(id=>![4,11,12,9,5,7].includes(id))];
 let current=4,muteMini=false,started=false,autoToast,timelineYear='',descending=false,timelinePage=0,tab=0;
 let saved=new Set;try{saved=new Set(JSON.parse(localStorage.getItem('hearDior.love')||'[]'))}catch{}
+const music=musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEvent,songRow,clip,fav,norm,listen,updateControls,choose,current:()=>current,english:document.documentElement.lang==='en'});
 function toast(msg){const el=$('#toast');(pop.open?inside:document.body).append(el);el.innerHTML=msg;el.classList.add('on');clearTimeout(autoToast);autoToast=setTimeout(()=>{el.classList.remove('on');$("#site").append(el)},3600)}
 function fav(id){return `<button class="round ${saved.has(id)?'loved':''}" data-save="${id}" aria-label="${saved.has(id)?'Remove from saved':'Save'}" aria-pressed="${saved.has(id)}">${ic('heart')}</button>`}
 function flipSave(id){
@@ -659,22 +669,30 @@ function updateControls(){
  let heart=$('[data-action=nowheart]'),yes=saved.has('s'+current);
  heart.classList.toggle('loved',yes);heart.setAttribute('aria-pressed',yes);heart.setAttribute('aria-label',yes?'Unsave current song':'Save current song');
  updButton($('[data-action=mute]'),aud.muted?'muted':'sound',aud.muted?'Unmute':'Mute');
- checkMini()
+ music.draw();checkMini()
 }
 function checkMini(){$('.mini').hidden=!started||muteMini||aud.paused||$('#deck').getBoundingClientRect().bottom>72}
-function fail(){if(controller.signal.aborted)return;if(started)toast('Preview unavailable '+link('Open in Apple Music',songs[current].url));updateControls()}
+function fail(){if(controller.signal.aborted)return;if(started&&!music.isCurrentVideo())toast('Preview unavailable '+link('Open in '+music.service(songs[current]),songs[current].url));updateControls()}
 function choose(id,play=true){
- current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;if(!prior||play||aud.getAttribute("src")!==s.src)aud.src=s.src;
+ current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;music.deck(s);
+ if(music.isVideo(s)){
+   aud.pause();started=false;
+   if(aud.hasAttribute('src')){aud.removeAttribute('src');aud.load()}
+   if(play)music.showVideo(s);
+   updateControls();return;
+ }
+ if($('#songVideo'))pop.close();
+ if(aud.getAttribute('src')!==s.src)aud.src=s.src;
  wave();if(play){started=true;muteMini=false;aud.muted=false;aud.play().catch(e=>{if(e.name!=='AbortError')fail()})}updateControls()
 }
-function toggle(){if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current);return}aud.play().catch(fail)}
+function toggle(){if(music.isCurrentVideo()){music.showVideo(songs[current]);return}if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current);return}aud.play().catch(fail)}
 function advance(by){choose(order[(order.indexOf(current)+by+order.length)%order.length])}
 for(let type of ['play','pause','volumechange','ended'])listen(aud,type,updateControls)
 for(let type of ['timeupdate','loadedmetadata','durationchange'])listen(aud,type,sync)
 listen(aud,'ended',()=>{aud.currentTime=0;started=false;checkMini()})
 $('#seek').oninput=e=>{if(aud.duration)aud.currentTime=aud.duration*e.target.value/1000};
 function clip(id){return `<button class="round clip" data-track="${id}" aria-label="Preview">${ic('play')}</button>`}
-function eventImg(e){return e.photos[0]?.key||e.clips[0]?.key||(e.song!=null?'s'+e.song:null)}
+function eventImg(e){return e.photos[0]?.key||e.clips[0]?.key||(e.song!=null?songs[e.song].img:null)}
 function row(e){let img=eventImg(e);return `<article class="event"><div class="date">${date(e.date)}<small>${e.kind}</small></div>
 <div class="story">${img?`<img ${e.uncropped?'style="object-fit:contain"':''} src="img/${img}.jpg" loading="lazy" alt="">`:''}<div><h3><button data-event="${e.id}">${esc(e.title)}</button></h3><p>${esc(e.summary)}</p><div class="byline">${link(e.sources[0].name,e.sources[0].url)} ${e.song!=null?`<button data-track="${e.song}">${ic('play')}Preview</button>`:''}
 <button data-event="${e.id}">Read more ${ic('more')}</button></div></div></div>${fav(e.id)}</article>`}
@@ -739,10 +757,10 @@ listen(historyBody,'click',ev=>{
 })
 showHistory(location.hash==='#timeline')
 
-const moods=[['Start here',4,11,9,5,7],['Missing you',47,12,3,1,10,0],['For yourself',13,14,15,2,16],['With friends',27,32,17,34,29],['Lunar New Year',30,24,25,28,23]];
+const moods=[['Start here',4,11,9,5,7],['Missing you',47,12,3,1,10,0],['For yourself',13,14,15,2,16],['With friends',27,32,17,34,29],['On stage',70,69,73,71,72,67],['Covers',53,54,55,57,59,60],['More voices',48,49,50,65,66,64],['Lunar New Year',30,24,25,28,23,64]];
 function renderMusic(){
  $('#vibes').innerHTML=moods.map((a,i)=>`<button data-mood="${i}" aria-pressed="${i===tab}">${a[0]}</button>`).join('');
- $('#albums').innerHTML=moods[tab].slice(1).map(id=>`<div class="album"><button data-song="${id}"><img loading="lazy" src="img/s${id}.jpg" alt="">${esc(songs[id].title)}</button>${clip(id)}<small>${date(songs[id].date)}</small></div>`).join('');
+ $('#albums').innerHTML=moods[tab].slice(1).map(id=>`<div class="album"><button data-song="${id}"><img loading="lazy" src="img/${songs[id].img}.jpg" alt="">${esc(songs[id].title)}</button>${clip(id)}<small>${date(songs[id].date)} · ${music.label(songs[id])}</small></div>`).join('');
  updateControls()
 }
 const tour=[['Genting','Arena of Stars','2025-12-13'],['Miri','Miri Indoor Stadium','2026-03-14'],['Singapore','The Star Theatre','2026-03-28'],['Taipei','Zepp New Taipei','2026-04-16','2026-04-17'],['Bali','Lotus Pond, GWK','2026-06-06'],['Penang','Setia SPICE Arena','2026-06-27'],['Sydney','Roundhouse','2026-08-25'],['Melbourne','Forum Melbourne','2026-08-27'],['London','Clapham Grand','2026-09-02'],['Hong Kong','MacPherson Stadium','2026-10-03','2026-10-04'],['Kuala Lumpur','Unifi Arena','2026-12-12','2026-12-13']];
@@ -769,12 +787,12 @@ function renderTour(i,n=0){
  paintTourPicture()
 }
 
-function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)}</small></span></button>${fav('s'+id)}</div>`}
+function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)} · ${music.label(s)}</small></span></button>${fav('s'+id)}</div>`}
 function smallEvent(e){return `<div class="row"><button class="result" data-event="${e.id}"><span><small>${date(e.date)} · ${e.kind}</small>${esc(e.title)}</span></button>${fav(e.id)}</div>`}
 let stack=[],page=null;
 function modal(title,body,load){
  if($('#toast'))$('#site').append($('#toast'));
- if(pop.open&&page)stack.push({...page,scroll:pop.scrollTop,term:$('#query')?.value});
+ if(pop.open&&page&&!$("#songVideo"))stack.push({...page,scroll:pop.scrollTop,term:$('#query')?.value});
  page={title,body,load};
  inside.innerHTML=`<div class="modalHead">${stack.length?`<button class="round" aria-label="Back" data-action="back">${ic('back')}</button>`:''}<h2 id="popTitle">${title}</h2><button class="round" aria-label="Close" data-action="close">${ic('x')}</button></div><div class="modalBody">${body}</div>`;
  inside.querySelectorAll('[data-save]').forEach(el=>el.outerHTML=fav(el.dataset.save));
@@ -820,7 +838,7 @@ function detail(id,moment=false){
  <div class="sectionTop"><span class="date">${date(e.date)}${e.storyPart?' · Songwriting diary 0'+e.storyPart:''}</span>${fav(id)}</div>
  <h3>${esc(e.title)}</h3><p>${esc(e.summary)} ${esc(e.body)}</p>${id==='airport'?films:''}${pictures}
  ${e.onStage?`<p>${esc(e.onStage)}</p>`:''}<p>${esc(e.more).replaceAll('\n\n','</p><p>')}</p>${e.setlist?.length?`<p class="setSummary">Selected songs ${e.setlist.map(esc).join(' · ')}</p>`:''}${e.note?`<small class="basis">${esc(e.note)}</small>`:''}
- ${teamPath(id)}${personalPath(id)}${id==='airport'?'':films}${e.feature?`<button class="toSH" data-action="shanghai">Shanghai Fashion Week journal ${ic('more')}</button>`:''}${e.song!=null?songRow(e.song):''}
+ ${teamPath(id)}${personalPath(id)}${id==='airport'?'':films}${e.feature?`<button class="toSH" data-action="shanghai">Shanghai Fashion Week journal ${ic('more')}</button>`:''}${e.song!=null?songRow(e.song):''}${(e.also||[]).map(songRow).join('')}
  ${credits.length?`<div class="credits">${credits.map(a=>link(a.name,a.url,a.url.includes('instagram.com')?'ig':a.url.includes('youtube.com')?'yt':'link')).join('')}</div>`:''}
  ${moment?momentControls(id):next||other?`<div class="moreStory"><small>${next?'Continue the story':'Next event'}</small>${smallEvent(next||other)}</div>`:''}
  </div>`)
@@ -1034,11 +1052,7 @@ let touchStart;
 listen(pop,'touchstart',e=>{touchStart=e.touches[0].clientX},{passive:true})
 listen(pop,'touchend',e=>{if(e.target.matches('.fullPhoto')&&Math.abs(e.changedTouches[0].clientX-touchStart)>55)shiftPhoto(e.changedTouches[0].clientX>touchStart?-1:1)},{passive:true})
 
-function songPage(id){
- let s=songs[id],stories=events.filter(e=>e.song==id).sort((a,b)=>Number(b.date===s.date)-Number(a.date===s.date));
- modal('Song story',`<div class="reading"><div class="sectionTop"><span class="badge">${date(s.date)} · Apple Music release</span>${fav('s'+id)}</div><div class="row"><img src="img/s${id}.jpg" alt="Single cover" width="105" height="105" style="border-radius:10px"><div style="flex:1"><h3 style="margin:0 0 5px">${esc(s.title)}</h3><small>${esc(s.artist)}</small></div>${clip(id)}</div>
- <div class="links">${link('Listen on Apple Music',s.url)} ${stories.flatMap(e=>e.sources).filter(a=>a.url.includes('youtube.com/watch')).slice(0,1).map(a=>link('Related video',a.url,'yt')).join('')}</div><p>${esc(stories[0]?[stories[0].summary,stories[0].body].join(' '):'')}</p>${stories.map(smallEvent).join('')}</div>`)
-}
+function songPage(id){music.songPage(id)}
 function paintFaves(){
  let rows=[...saved].reverse().map(id=>id[0]==='s'&&songs[id.slice(1)]?songRow(id.slice(1)):quotes.some(q=>q.id===id)?quoteRow(quotes.find(q=>q.id===id)):eBy(id)?smallEvent(eBy(id)):'').join('');
  $('#favList').innerHTML=rows||`<div class="empty">${ic('heart')}<br>Tap a heart to save songs, quotes and stories here.<br><button data-action="find">Explore her music</button></div>`;
@@ -1058,15 +1072,15 @@ function search(){
  let lines=q?quotes.filter(s=>norm(withTitles(s.words+s.credit+(quoteSynonyms[s.id]||""))).includes(q)):[];
  let lead=q&&norm('Shanghai airport Shanghai Fashion Week').includes(q);
  let evs=q?events.filter(e=>norm(withTitles([e.title,e.body,e.more,e.onStage,e.setlist,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' '))).includes(q)):[];
- let ids=q?order.filter(id=>norm(withTitles([songs[id].title,songs[id].original,songs[id].artist,songs[id].date].join(' '))).includes(q)):order.slice(0,5);
+ let ids=q?order.filter(id=>norm(withTitles([songs[id].title,songs[id].original,songs[id].artist,songs[id].alias||'',songs[id].date].join(' '))).includes(q)):order.slice(0,5);
  $('#results').innerHTML=`<div class="footnote">${q?ids.length+(ids.length===1?' song · ':' songs · ')+evs.length+(evs.length===1?' event · ':' events · ')+lines.length+(lines.length===1?' quote':' quotes')+(lead?' · 1 feature':''):'Start with these songs'}</div>`+(posts?`<button class="result" data-findposts="${esc($('#query').value)}"><span>${ic('ig')} Instagram journal<small>${posts} related ${posts===1?'post':'posts'}</small></span></button>`:'')+(lead?`<button class="result"  data-action="shanghai"><span>Shanghai Fashion Week and the airport welcome<small>Feature · 7–15 October</small></span></button>`:'')+lines.map(quoteRow).join('')+ids.map(songRow).join('')+evs.map(smallEvent).join('')+(posts||lead||lines.length+ids.length+evs.length?'':'<div class="empty">No matches. Try a song title, year or city.</div>');updateControls()
 }
 function credits(){
  modal('About the archive',`<div class="reading"><h3>Listen to DIOR</h3><div class="archiveMaker">Site by <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>An unofficial fan site updated on 20 December 2026. Explore ${events.length} events, ${order.length} song previews and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
+ <p>An unofficial fan site updated on 20 December 2026. Explore ${events.length} events, ${order.length} song versions and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
  <p>Early dates such as 2012 are estimates based on DIOR’s recollections. Channel registrations, uploads and releases have separate entries. Approximate dates are shown by year or month. Announcements, interviews and later accounts are labelled. Time zones can affect dates. Private, deleted or unverified posts may be absent.</p>
  <div class="links">${link('DIOR’s channel','https://www.youtube.com/@Diorlying/about') }${link('NUYOU interview','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('The Interview profile','https://theinterview.asia/topic/217837/')}</div>
- <h3>Music and images</h3><p>Apple Music provides artwork and previews. Select a song for the release link. Previews require an internet connection and vary by region. Song titles match the Chinese edition. Quotes are translated into English. Tour images are grouped by show or city, with posters for some stops. Promoter images come from credited press galleries. Open a show for clips from DIOR, her studio and CK Star. The Instagram journal contains 1,325 personal posts, 18 collaborations and one duet found in a news report. The profile showed 1,344 posts but only 1,343 distinct links could be checked there. It is unclear whether the duet explains the difference. Some entries have only a link. Photos, video and text may be incomplete. Tap an image for its credit. Early events may use later interviews or related artwork. Videos open at their original source and may require sign-in. CK Star Entertainment supplied the opening-night photos from Kuala Lumpur. All works and images belong to their respective rights holders.</p>
+ <h3>Music and images</h3><p>Apple Music and Spotify provide artwork and previews. YouTube performances, including fan recordings, are labelled separately. Previews require an internet connection and vary by region. Song titles match the Chinese edition. Quotes are translated into English. Tour images are grouped by show or city, with posters for some stops. Promoter images come from credited press galleries. Open a show for clips from DIOR, her studio and CK Star. The Instagram journal contains 1,325 personal posts, 18 collaborations and one duet found in a news report. The profile showed 1,344 posts but only 1,343 distinct links could be checked there. It is unclear whether the duet explains the difference. Some entries have only a link. Photos, video and text may be incomplete. Tap an image for its credit. Early events may use later interviews or related artwork. Videos open at their original source and may require sign-in. CK Star Entertainment supplied the opening-night photos from Kuala Lumpur. All works and images belong to their respective rights holders.</p>
  <div class="links">${link('Kuala Lumpur · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('Genting · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('Singapore · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('Penang · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>Saved items stay in this browser on this device. No account is required.</p></div>`)
 }
 const actions={promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
@@ -1075,7 +1089,11 @@ const actions={promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fash
  search:()=>modal('Search the archive',`<label class="search">${ic('search')}<input type="search" id="query" aria-label="Search term" placeholder="Search the archive" autocomplete="off"></label><div id="results"></div>`,()=>{$('#query').oninput=search;$('#query').focus();search()}),
  favorites:()=>modal('Saved','<div class="footnote">Saved in this browser</div><div id="favList"></div>',paintFaves),
  videos:()=>modal('YouTube · '+videos.length+' videos',`<div class="footnote">In order of publication on DIOR’s YouTube channel. Select a video to watch the original.</div>`+videos.map(v=>`<a class="result" href="https://www.youtube.com/watch?v=${v.id}" rel="noreferrer" target="_blank">${ic('yt')}<span><small>${date(v.date)}</small>${esc(v.title)}</span></a>`).join('')),
- queue:()=>modal('Playlist · '+order.length+' tracks',`<div class="footnote">Apple Music previews · Choose a title to read the story</div>`+order.map(songRow).join('')),
+ audioShuffle:music.audioShuffle,queue:music.queue,latest:music.latest,recentTimeline:()=>{
+   pop.close();descending=true;timelineYear='';$('#kind').value='';
+   $('[data-action=sort] span').textContent=document.documentElement.lang==='en'?'Newest first':'从晚到早';
+   showHistory(true);timeline(true);$('#years').scrollLeft=0;$('#timeline').scrollIntoView();
+ },
  credits,close:()=>pop.close(),back,find:()=>{pop.close();$('#music').scrollIntoView()},menu:()=>menu(!$('#navMenu').classList.contains('open'))
 };
 function menu(expanded){$('#navMenu').classList.toggle('open',expanded);let btn=$('.menu');btn.setAttribute('aria-expanded',expanded);updButton(btn,expanded?'x':'menu',expanded?'Close menu':'Open menu')}
@@ -1094,7 +1112,7 @@ listen(document,'click',ev=>{
  if(d.song!=null)songPage(Number(d.song));
  if(d.track!=null){let n=Number(d.track);n===current?toggle():choose(n)}
  if(d.year!=null){timelineYear=d.year;timeline(true);$('#years [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}
- if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0}
+ if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0;$('#vibes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
  if(d.city!=null)renderTour(+d.city,+(d.night||0));
  if(d.tourpic!=null){photoAt=+d.tourpic;paintTourPicture();$('#thumbs [aria-pressed=true]').focus({preventScroll:true})}
  if(d.group!=null)albumPage(+d.group,true)
@@ -1173,10 +1191,10 @@ function openDeepLink(){
  const ref=location.hash.slice(1);
  if(ref==='timeline')showHistory(true);
  let id=ref==='pavilion'?'e219423618':ref;
- if(ref==='stagephotos')albumPage(4);else if(ref==='shanghai')shPage();else if(ref==='photos')albumPage();else if(ref==='instagram')feedIG();else if(ref==='fashion')fashionPage();else if(eBy(id))detail(id)
+ if(ref==='latest')music.latest();else if(ref==='songs')music.queue();else if(/^song-\d+$/.test(ref)&&songs[ref.slice(5)])songPage(+ref.slice(5));else if(ref==='stagephotos')albumPage(4);else if(ref==='shanghai')shPage();else if(ref==='photos')albumPage();else if(ref==='instagram')feedIG();else if(ref==='fashion')fashionPage();else if(eBy(id))detail(id)
 }
 listen(window,'hashchange',openDeepLink)
-listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||['photos','pavilion','instagram','fashion','shanghai','stagephotos'].includes(ref))history.replaceState(null,'',location.href.split('#')[0])})
+listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||/^song-\d+$/.test(ref)||['latest','songs','photos','pavilion','instagram','fashion','shanghai','stagephotos'].includes(ref))history.replaceState(null,'',location.href.split('#')[0])})
 if(!prior)openDeepLink()
 
 return function stop(){
@@ -1227,3 +1245,115 @@ function displayLanguage(lang,prior){
  };
 }
 displayLanguage(preferredLanguage());
+
+// Shared controls for the Chinese and English views.
+function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEvent,songRow,clip,fav,norm,listen,updateControls,choose,current,english}){
+ const tr=(a,b)=>english?b:a;
+ const pop=$('#pop'),aud=$('#audio');
+ const isVideo=s=>!s.src&&!!s.youtube;
+ const videoUrl=s=>'https://www.youtube.com/watch?v='+s.youtube;
+ const service=s=>isVideo(s)?'YouTube':s.url.includes('spotify.com')?'Spotify':'Apple Music';
+ const label=s=>s.fan?tr('歌迷录像','Fan recording'):s.format==='live'?tr('现场','Live'):s.cover?tr('翻唱','Cover'):s.format==='version'?tr('其他版本','Alternate'):s.format==='mv'?'MV':tr('录音室','Studio');
+ const playLabel=s=>isVideo(s)?tr('观看','Watch'):tr('试听','Preview');
+ const isCurrentVideo=()=>isVideo(songs[current()]);
+ const clean=()=>$('#songVideo')?.remove();
+ listen(pop,'close',clean);
+ function deck(s){
+  const isFilm=isVideo(s);
+  $('#deck').classList.toggle('videoMode',isFilm);
+  $('.progress .filmLabel').textContent=isFilm?label(s)+' · YouTube':'';
+  $('[data-action=mute]').disabled=isFilm;
+  $('#seek').disabled=isFilm;
+ }
+ function draw(){
+  if(isCurrentVideo()){
+   const b=$('#deck [data-action=play]');
+   b.setAttribute('aria-label',tr('打开 YouTube 播放器','Open YouTube player'));
+   b.title=b.getAttribute('aria-label');
+   b.innerHTML=ic('yt');
+  }
+  all('[data-track]').forEach(b=>{
+   const t=songs[b.dataset.track];
+   if(!isVideo(t))return;
+   b.title=playLabel(t)+' '+t.title;
+   b.setAttribute('aria-label',b.title);
+   b.innerHTML=ic('yt')+(b.closest('.byline')?tr('观看','Watch'):'');
+  })
+ }
+ function audioShuffle(){
+  const ids=order.filter(id=>songs[id].src&&id!==current());
+  pop.close();
+  choose(ids[Math.floor(Math.random()*ids.length)])
+ }
+ function showVideo(s){
+  const title=esc(s.title);
+  const markup=`<div class="watchSong">
+  <iframe id="songVideo" title="${title}" src="https://www.youtube-nocookie.com/embed/${s.youtube}?autoplay=1&amp;playsinline=1&amp;rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div class="sectionTop"><button class="filmStory" data-song="${s.id}">${title} ${ic('more')}</button>${fav('s'+s.id)}</div>
+  <small>${date(s.date)} · ${esc(s.credit||s.artist)}</small>
+  <div class="filmActions">${link(tr('前往 YouTube','Open on YouTube'),videoUrl(s),'yt')}<button class="simple" data-action="random">${ic('shuffle')}${tr('再听一首','Shuffle')}</button></div>
+  <p class="footnote">${tr('YouTube 可能要求登录验证。也可以换一首音频，直接在这里听。','YouTube may require sign-in. You can switch to an audio preview here.')}</p><button class="simple onlyAudio" data-action="audioShuffle">${ic('sound')}${tr('随机听音频','Shuffle audio only')}</button></div>`;
+  modal('YouTube · '+label(s),markup)
+ }
+ function songPage(id){
+  const s=songs[id],stories=events.filter(e=>e.song===id||e.also?.includes(id)).sort((a,b)=>Number(b.date===s.date)-Number(a.date===s.date));
+  const primary=stories[0];
+  const buttons=[];
+  if(s.url.includes('music.apple.com/'))buttons.push(link('Apple Music',s.url));
+  if(s.spotify)buttons.push(link('Spotify','https://open.spotify.com/track/'+s.spotify));
+  if(s.youtube)buttons.push(link('YouTube',videoUrl(s),'yt'));
+  const others={9:[26,52],11:[51,65],5:[63],12:[62],13:[36]};
+  const versions=Object.entries(others).map(([n,list])=>[+n,...list]).find(list=>list.includes(id));
+  const desc=s.blurb||primary?.body||'';
+  modal(tr('歌曲故事','Song story'),`<div class="reading">
+   <div class="sectionTop"><span class="badge">${date(s.date)} · ${s.uploadDate?tr('影片发布','Uploaded'):label(s)}</span>${fav('s'+id)}</div>
+   <div class="row songIntro"><img src="img/${s.img}.jpg" alt="" width="105" height="105"><div><h3>${esc(s.title)}</h3><small>${esc(s.artist)}</small></div>${clip(id)}</div>
+   <div class="links">${buttons.join(' ')}</div>
+   ${s.credit?`<small class="sourceNote">${esc(s.credit)}</small>`:''}
+   <p>${esc(desc)}</p>${stories.map(smallEvent).join('')}
+   ${versions?`<h4>${tr('同一首歌，换个版本听','Other versions')}</h4>${versions.filter(n=>n!==id).map(songRow).join('')}`:''}
+   </div>`)
+ }
+ function queue(){
+  const groups=[['all',tr('全部','All')],['audio',tr('试听','Audio')],['cover',tr('翻唱','Covers')],['live',tr('现场','Live')],['version',tr('其他版本','Alternates')],['video','YouTube']];
+  let word='',group='all';
+  const placeholder=tr('搜歌名、歌手或年份','Title, artist or year');
+  function bind(){
+   const q=$('#queueQuery'),tabs=$('#queueTabs');
+   const render=()=>{
+    const test={all:s=>true,audio:s=>!!s.src,video:s=>!!s.youtube,cover:s=>!!s.cover,live:s=>s.format==='live',version:s=>s.format==='version'};
+    const list=order.filter(id=>{
+     const s=songs[id];
+     return test[group](s)&&norm([s.title,s.artist,s.original,s.date,s.credit||'',s.alias||'',label(s),service(s)].join(' ')).includes(norm(word.trim()))
+    });
+    for(const t of tabs.children)t.setAttribute('aria-pressed',String(t.dataset.mode===group));
+    $('#queueCount').textContent=tr(list.length+' 个版本 · 点击歌名读故事',list.length+' tracks · Select a title for its story');
+    $('#songList').innerHTML=list.length?list.map(songRow).join(''):'<p class="empty">'+tr('没有匹配的曲目，试试其他歌名或分类。','No matches. Try another title or filter.')+'</p>';
+    updateControls()
+   };
+   q.value=word;
+   q.oninput=()=>{word=q.value;render()};
+   tabs.onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;group=b.dataset.mode;render();b.scrollIntoView({block:'nearest',inline:'nearest'})};
+   render()
+  }
+  modal(tr('全部曲目','All tracks')+' · '+order.length,`<label class="search">${ic('search')}<input type="search" id="queueQuery" autocomplete="off" placeholder="${placeholder}" aria-label="${placeholder}"></label>
+   <div class="tabs" id="queueTabs">${groups.map(([key,name])=>`<button data-mode="${key}">${name}</button>`).join('')}</div>
+   <div class="queueStatus"><div class="footnote" role="status" id="queueCount"></div><button class="simple" data-action="audioShuffle">${ic('sound')}${tr('随机听音频','Audio shuffle')}</button></div><div id="songList"></div>`,bind)
+ }
+ const news=events.filter(e=>e.date.length===10).slice(-12).reverse();
+ const upcoming=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}).format(new Date())<='2027-01-30';
+ const nextShow=tr('1 月 30 日 · 双威水上乐园','30 Jan · Sunway Lagoon');
+ function bulletin(){
+  const lead=news[0];
+  const heading=tr('最近的大颖','Latest news');
+  $('#updates').innerHTML=`<button class="headline" data-action="latest"><strong>${heading}</strong><time>${date(lead.date)}</time><span>${esc(lead.title)}</span>${ic('more')}</button>`+
+  (upcoming()?`<button class="nextShow" data-event="ig35"><small>${tr('下场预告','Coming up')}</small>${nextShow}${ic('chevron')}</button>`:'');
+ }
+ function latest(){
+  const coming=upcoming()?`<button class="upNext" data-event="ig35"><small>${tr('演出预告','Upcoming show')} · 2027.01.30</small>One Love Asia Festival ${ic('more')}</button>`:'';
+  const row=e=>`<button class="result" data-event="${e.id}">${e.photos.length||e.clips.length?`<img loading="lazy" alt="" src="img/${e.photos[0]?.key||e.clips[0].key}.jpg">`:''}<span><small>${date(e.date)} · ${e.kind}</small>${esc(e.title)}</span></button>`;
+  modal(tr('最近的大颖','Latest news'),`<div class="bulletin">${coming}${news.map(row).join('')}<button data-action="recentTimeline" class="simple">${tr('从最新一条读时光轴','Timeline · newest first')}${ic('down')}</button></div>`)
+ }
+ bulletin();
+ return {isVideo,isCurrentVideo,showVideo,draw,deck,queue,latest,songPage,label,service,audioShuffle};
+}

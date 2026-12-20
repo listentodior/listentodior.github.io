@@ -568,3 +568,67 @@ html[lang=en]{--serif:Georgia,"Times New Roman",serif}
 .articleFull .filmstrip.single .frame[data-zoom="lostfive"]:hover img{transform:none}
 .articleFull .filmstrip.single .frame:is([data-zoom="feb26"],[data-zoom="may23"]){aspect-ratio:auto;line-height:0}
 @media(max-width:580px){.storyPicks .storyFive{line-height:1.43}.storyPicks .storyFive img{width:70px}.storyFive .ico{display:none}.storyPicks .storyFive small{font-size:.81rem}}
+
+/* New stories and next confirmed show */
+#updates{display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line);padding:19px 0}
+#updates button{display:flex;align-items:center;text-align:left;gap:14px;min-height:40px;line-height:1.4}
+.headline{flex:1;min-width:0}
+.headline strong,.nextShow small,.upNext small,.filmActions a,.filmStory .ico{color:var(--accent)}
+.headline time,.nextShow small{font-size:.85rem}
+.headline time{color:var(--muted);font-variant-numeric:tabular-nums}
+.headline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.headline time,.headline strong,.nextShow{flex-shrink:0}
+#updates .ico,.upNext .ico{width:17px;height:17px;color:var(--accent)}
+.nextShow{padding-left:24px;border-left:1px solid var(--line)}
+#updates button:hover,.filmStory:hover{color:var(--accent)}
+.official{flex-wrap:wrap}
+.bulletin .result{line-height:1.5}
+.bulletin .result img{width:76px;height:60px;object-fit:cover;border-radius:7px}
+.bulletin .simple{margin:18px auto 0}
+.upNext{display:grid;width:100%;gap:5px 15px;text-align:left;padding:16px 20px;border:1px solid #ffa9ce46;border-radius:14px;background:linear-gradient(115deg,#522642,#362032)}
+.upNext small{grid-column:1 / -1;letter-spacing:.06em}.upNext svg{justify-self:end;align-self:center}
+/* Audio previews and video performances */
+.filmLabel,.videoMode .progress>:not(.filmLabel){display:none}
+.videoMode .filmLabel{display:block;font-size:.85rem;color:var(--accent)}
+.videoMode [data-action=mute]{opacity:.3;cursor:default}
+.songIntro img{border-radius:10px;object-fit:cover;width:min(24%,100px);height:auto;aspect-ratio:1}
+.songIntro>div{flex:1;min-width:0}.reading .songIntro h3{margin:0 0 5px;line-height:1.45}
+#songVideo{display:block;aspect-ratio:16/9;width:100%;border:0;border-radius:13px;background:#140b10;min-height:200px}
+.watchSong .sectionTop{display:flex;margin:18px 0 4px}
+.filmStory{font-family:var(--serif);font-size:1.32rem;text-align:left}
+.filmStory .ico{margin-left:8px;vertical-align:middle;width:19px}
+.filmActions,.filmActions a{display:flex;align-items:center;gap:9px}
+.filmActions{margin-top:22px;justify-content:space-between;flex-wrap:wrap}
+.watchSong small,.sourceNote{display:block;color:var(--slate);font-size:.9rem;line-height:1.55}
+#queueTabs{margin:15px 0;gap:7px;flex-wrap:wrap;overflow:visible}
+#queueTabs button{font-size:.84rem;padding:5px 12px}
+#songList .result small{line-height:1.5}
+#music .album small{line-height:1.4;font-size:.8rem}
+#vibes{flex-wrap:wrap;overflow:visible;gap:9px}
+@media(max-width:960px){
+ #updates{flex-wrap:wrap;gap:1px;padding:13px 0}
+ #updates button{gap:9px;font-size:.91rem}
+ .nextShow{padding-left:0;border-left:0}
+ .headline{flex-basis:100%}
+ .headline .ico,.nextShow .ico{margin-left:auto}
+ .nextShow{width:100%}
+}
+@media(max-width:600px){
+ #updates .headline{display:grid;grid-template-columns:auto 1fr 18px;gap:5px 9px}
+ #updates .headline span{grid-column:1/3}
+ #updates .headline .ico{grid-column:3;grid-row:1/3}
+ #updates .nextShow{font-size:.88rem;margin-top:7px;min-height:34px}
+ .headline time{font-size:.79rem}
+ #queueTabs button,#vibes button{padding:5px 11px;font-size:.83rem}
+ #vibes{gap:7px}
+ :lang(en) #vibes button{padding:5px 9px}
+ .filmActions,.filmActions a{font-size:.9rem}
+ .songIntro .clip{flex-shrink:0}
+ .official{row-gap:12px}
+}
+.nextShow .ico{transform:rotate(180deg)}
+.queueStatus{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.queueStatus .footnote{margin:0}
+.queueStatus .simple,.onlyAudio{font-size:.81rem;color:var(--accent);height:34px;white-space:nowrap}
+.onlyAudio{margin-top:12px}
+@media(max-width:560px){#music .disclaimer span{display:block}.queueStatus{gap:6px}}

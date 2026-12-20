@@ -7,7 +7,14 @@
 <title>听见大颖 · DIOR 大颖歌迷档案馆</title>
 <meta name="theme-color" content="#120b12">
 <meta name="description" content="从柔佛龙引的驻唱岁月到《Kampung Girl 普通人》巡演。用时间轴、音乐和舞台故事，认识马来西亚创作歌手 DIOR 大颖。">
-<link rel="stylesheet" href="main.css">
+<link rel="canonical" href="https://listentodior.github.io/">
+<meta property="og:title" content="听见大颖 · Listen to DIOR">
+<meta property="og:description" content="从第一首翻唱到万人舞台。一起听大颖的歌，读她的故事。">
+<meta property="og:url" content="https://listentodior.github.io/">
+<meta property="og:image" content="https://listentodior.github.io/img/kl6.jpg">
+<meta property="og:image:alt" content="DIOR 大颖 · 吉隆坡演唱会">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="main.css?v=20261220-14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='15' fill='%232a1525'/%3E%3Cpath d='M24 3Q26 22 44 24Q26 26 24 45Q22 26 4 24Q22 22 24 3' fill='%23ffb3d5'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -42,7 +49,7 @@
 <button class="round play" data-action="play" aria-label="播放试听"><i data-icon="play"></i></button>
 <button class="round" data-action="next" aria-label="下一首"><i data-icon="next"></i></button>
 </div>
-<div class="progress"><time id="position">0:00</time><div class="track"><div id="wave"></div><input aria-label="试听进度" type="range" id="seek" min="0" max="1000" value="0"></div><time id="duration">0:30</time></div>
+<div class="progress"><span class="filmLabel"></span><time id="position">0:00</time><div class="track"><div id="wave"></div><input aria-label="试听进度" type="range" id="seek" min="0" max="1000" value="0"></div><time id="duration">0:30</time></div>
 <div class="endtools">
 <button class="round" data-action="nowheart" aria-label="收藏当前歌曲"><i data-icon="heart"></i></button>
 <button class="round" data-action="mute" aria-label="静音"><i data-icon="sound"></i></button>
@@ -51,6 +58,7 @@
 </div>
 </div>
 </section>
+<div id="updates" class="wrap"></div>
 <section id="about" class="wrap block">
 <div class="aboutpic">
 <button data-zoom="album" data-pos="0" aria-label="放大大颖的写真"><img src="img/bx2i6.jpg" alt="大颖的写真" loading="lazy"></button>
@@ -61,7 +69,7 @@
 <p>17 岁，她为比赛录下《Better Me》，也开始跟乐队驻唱。2020 年，她有了第一支个人单曲《爱自己更深》。她说，自己最初只想唱歌。生活里遇上迈不过去的坎，才开始写日记，再试着把这些话写成歌。</p>
 <p>一场梦，一通电话，一只从小抱着睡的玩偶。沿着这些线索去听，你会遇见写下《你最近过得好吗？》《如果那通电话有接通》和《阿呆》的她。</p>
 <p><button class="storyDate" data-event="may23">5 月 23 日</button>是妈妈的忌日。云顶首场个唱，大颖选在傍晚 5 点 23 分开票。</p>
-<div class="official"><a target="_blank" rel="noopener" href="https://www.youtube.com/@Diorlying"><i data-icon="yt"></i>YouTube</a><a target="_blank" rel="noopener" href="https://www.instagram.com/diorlying/"><i data-icon="ig"></i>Instagram</a><a target="_blank" rel="noopener" href="https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore">读她的专访</a></div>
+<div class="official"><a href="https://open.spotify.com/artist/0czbvTRVGHfCdRsJLxbBGQ" target="_blank" rel="noopener">Spotify</a><a href="https://music.apple.com/my/artist/1494253313" target="_blank" rel="noopener">Apple Music</a><a target="_blank" rel="noopener" href="https://www.youtube.com/@Diorlying"><i data-icon="yt"></i>YouTube</a><a target="_blank" rel="noopener" href="https://www.instagram.com/diorlying/"><i data-icon="ig"></i>Instagram</a><a target="_blank" rel="noopener" href="https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore">读她的专访</a></div>
 <div class="storyPicks">
 <button class="storyFive" data-event="lostfive"><img src="img/lostfive.jpg" alt="" loading="lazy"><span><small>LOSTCONTROL · 全女班</small>五个女生，一路拍到吉隆坡</span><i data-icon="more"></i></button>
 <button data-event="huaxuan"><img src="img/show863_01.jpg" alt="" loading="lazy"><span><small>幕后伙伴 · 叶骅萱</small>Huaxuan 加入团队</span></button>
@@ -138,7 +146,7 @@
 <section id="music" class="block">
 <div class="wrap"><div class="sectionTop"><h2><svg viewBox="0 0 40 45"><use href="#stars"/></svg>音乐作品<em>MUSIC</em></h2><button data-action="queue" class="simple"><i data-icon="queue"></i>全部曲目</button></div>
 <div class="tabs" id="vibes"></div><div id="albums"></div>
-<div class="disclaimer"><span>试听片段来自 <a href="https://music.apple.com/my/artist/1494253313" target="_blank" rel="noopener">Apple Music</a>，点击封面读歌曲故事。</span><button data-action="videos"><i data-icon="film"></i>频道影像索引</button></div>
+<div class="disclaimer"><span>点击封面读故事。试听来自 Apple Music 和 Spotify，影片由 YouTube 播放。</span><button data-action="videos"><i data-icon="film"></i>频道影像索引</button></div>
 </div></section>
 <section id="live" class="wrap block">
 <div class="sectionTop"><h2><svg viewBox="0 0 40 45"><use href="#stars"/></svg>巡演足迹<em>ON TOUR</em></h2><div class="tourExtra"><span class="count">11 站 · 14 场</span><button class="simple" data-action="promoter">主办方供图<i data-icon="more"></i></button></div></div>
@@ -186,7 +194,7 @@
 <button class="round play" data-action="play" aria-label="Play preview"><i data-icon="play"></i></button>
 <button class="round" data-action="next" aria-label="Next track"><i data-icon="next"></i></button>
 </div>
-<div class="progress"><time id="position">0:00</time><div class="track"><div id="wave"></div><input aria-label="Preview position" type="range" id="seek" min="0" max="1000" value="0"></div><time id="duration">0:30</time></div>
+<div class="progress"><span class="filmLabel"></span><time id="position">0:00</time><div class="track"><div id="wave"></div><input aria-label="Preview position" type="range" id="seek" min="0" max="1000" value="0"></div><time id="duration">0:30</time></div>
 <div class="endtools">
 <button class="round" data-action="nowheart" aria-label="Save current song"><i data-icon="heart"></i></button>
 <button class="round" data-action="mute" aria-label="Mute"><i data-icon="sound"></i></button>
@@ -195,6 +203,7 @@
 </div>
 </div>
 </section>
+<div id="updates" class="wrap"></div>
 <section id="about" class="wrap block">
 <div class="aboutpic">
 <button data-zoom="album" data-pos="0" aria-label="Enlarge portrait"><img src="img/bx2i6.jpg" alt="Portrait of DIOR" loading="lazy"></button>
@@ -205,7 +214,7 @@
 <p>At 17, she recorded “Better Me” for a competition and began singing with a live band. Her first solo single, “爱自己更深”, came out in 2020. At first, all she wanted to do was sing. When life got hard, she began keeping a diary. Later, she tried setting those words to music.</p>
 <p>A dream, a missed call and a childhood soft toy inspired “你最近过得好吗？”, “如果那通电话有接通” and “阿呆”.</p>
 <p>DIOR remembers her mum on <button class="storyDate" data-event="may23">23 May</button>, the anniversary of her passing. Tickets for her first solo show in Genting went on sale at 5.23 pm in her memory.</p>
-<div class="official"><a target="_blank" rel="noopener" href="https://www.youtube.com/@Diorlying"><i data-icon="yt"></i>YouTube</a><a target="_blank" rel="noopener" href="https://www.instagram.com/diorlying/"><i data-icon="ig"></i>Instagram</a><a target="_blank" rel="noopener" href="https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore">Read the interview</a></div>
+<div class="official"><a href="https://open.spotify.com/artist/0czbvTRVGHfCdRsJLxbBGQ" target="_blank" rel="noopener">Spotify</a><a href="https://music.apple.com/my/artist/1494253313" target="_blank" rel="noopener">Apple Music</a><a target="_blank" rel="noopener" href="https://www.youtube.com/@Diorlying"><i data-icon="yt"></i>YouTube</a><a target="_blank" rel="noopener" href="https://www.instagram.com/diorlying/"><i data-icon="ig"></i>Instagram</a><a target="_blank" rel="noopener" href="https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore">Read the interview</a></div>
 <div class="storyPicks">
 <button class="storyFive" data-event="lostfive"><img src="img/lostfive.jpg" alt="" loading="lazy"><span><small>LOSTCONTROL · Behind the scenes</small>Five women on the road to Kuala Lumpur</span><i data-icon="more"></i></button>
 <button data-event="huaxuan"><img src="img/show863_01.jpg" alt="" loading="lazy"><span><small>Behind the scenes</small>Huaxuan joins the team</span></button>
@@ -282,7 +291,7 @@
 <section id="music" class="block">
 <div class="wrap"><div class="sectionTop"><h2><svg viewBox="0 0 40 45"><use href="#stars"/></svg>Music<em>SONGBOOK</em></h2><button data-action="queue" class="simple"><i data-icon="queue"></i>All tracks</button></div>
 <div class="tabs" id="vibes"></div><div id="albums"></div>
-<div class="disclaimer"><span>Previews by <a href="https://music.apple.com/my/artist/1494253313" target="_blank" rel="noopener">Apple Music</a>. Select a cover for the story.</span><button data-action="videos"><i data-icon="film"></i>Video index</button></div>
+<div class="disclaimer"><span>Select a cover for its story. Audio by Apple Music and Spotify. Videos play on YouTube.</span><button data-action="videos"><i data-icon="film"></i>Video index</button></div>
 </div></section>
 <section id="live" class="wrap block">
 <div class="sectionTop"><h2><svg viewBox="0 0 40 45"><use href="#stars"/></svg>On Tour<em>LIVE</em></h2><div class="tourExtra"><span class="count">11 stops · 14 shows</span><button class="simple" data-action="promoter">Tour photos<i data-icon="more"></i></button></div></div>
@@ -301,6 +310,6 @@
 <div id="toast" role="status"></div>
 </template>
 <audio id="audio" preload="metadata"></audio>
-<script src="archive.js"></script>
-<script src="main.js"></script>
+<script src="archive.js?v=20261220-14"></script>
+<script src="main.js?v=20261220-14"></script>
 </body></html>
