@@ -1287,7 +1287,7 @@ displayLanguage(preferredLanguage());
 
 // Only tracks with a public category belong to the player. Older IDs still lead to their timeline stories.
 function musicOrder(songs){
- const featured=[4,11,12,6,5,7];
+ const featured=[4,11,12,6,5,7,9,27,32];
  const rank=id=>featured.includes(id)?featured.indexOf(id):featured.length;
  return Object.values(songs).filter(s=>s.categories?.length)
   .sort((a,b)=>rank(a.id)-rank(b.id)||b.date.localeCompare(a.date)).map(s=>s.id);
@@ -1340,11 +1340,13 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
  function provenance(s){
   const refs=[];
   if(s.playlist)refs.push(playlistLink(s.playlist));
+  if(s.creditUrl)refs.push(link(tr('查看创作署名','Songwriting credits'),s.creditUrl));
   if(s.id===65)refs.push(link(tr('原曲署名','Original song credits'),videoUrl(songs[11]),'yt'));
   if(s.id===69)refs.push(link(tr('YesBoss · 创作名单','YesBoss · Writing credits'),'https://yes-boss.asia/movieanddrama/101729/'));
   return `<div class="song-credit">
    <div>${descriptors(s).map(label=>`<span>${esc(label)}</span>`).join('')}</div>
-   ${s.vocals?`<small><b>${tr('词曲','Writing')}</b> · ${esc(s.writing)}</small><small><b>${tr('演唱','Vocals')}</b> · ${esc(s.vocals)}</small>`:s.writing?`<small>${esc(s.writing)}</small>`:''}
+   ${s.writing?`<small>${s.vocals?`<b>${s.lyricCreditOnly?tr('作词','Lyrics'):tr('词曲','Writing')}</b> · `:''}${esc(s.writing)}</small>`:''}
+   ${s.vocals?`<small><b>${tr('演唱','Vocals')}</b> · ${esc(s.vocals)}</small>`:''}
    ${refs.length?`<div class="credit-links">${refs.join('')}</div>`:''}</div>`;
  }
  const albumStrip=$('#albums'), categories=$('#vibes'), note=$('#shelfNote'), changeMode=$('#moodSwitch');
@@ -1367,7 +1369,7 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
   const values=mood?moods[state].slice(1).filter(id=>order.includes(id)):filtered(key);
   const hint={
    original:tr('大颖自己写或参与创作、独自演唱的歌。还没发行的新歌，先听歌迷直拍。','Solo songs Dior wrote or co-wrote. Hear unreleased songs through fan recordings.'),
-   duet:tr('大颖参与创作，也和其他歌手一起唱。','Songs Dior helped write and performed with other singers.'),
+   duet:tr('从两人对唱到群星合唱，这些歌的原唱里都有大颖。','Duets and group songs featuring Dior on the original recording.'),
    cover:tr('只收录大颖在自己频道发布的翻唱。','Covers posted on Dior’s own channel.'),
    live:tr('从首唱到巡演，收录官方现场影像和歌迷直拍。','Official performances and fan recordings, from live debuts to tour stops.'),
    ny:tr('大颖参与创作，和家人、朋友一起唱的新年歌。','Lunar New Year songs Dior helped write and sang with family and friends.')
