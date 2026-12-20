@@ -71,7 +71,7 @@ const eBy=id=>events.find(e=>e.id===id),onDate=d=>events.find(e=>e.date===d&&e.k
 const aud=$('#audio'),pop=$('#pop'),inside=$('#inside');
 const trackIds=Object.values(songs).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>t.id);
 const order=[4,11,12,9,5,7,...trackIds.filter(id=>![4,11,12,9,5,7].includes(id))];
-let current=4,muteMini=false,started=false,autoToast,timelineYear='',descending=false,timelinePage=0,tab=0;
+let current=4,muteMini=false,started=false,autoToast,timelineYear='',descending=false,timelinePage=0,tab='original';
 let saved=new Set;try{saved=new Set(JSON.parse(localStorage.getItem('hearDior.love')||'[]'))}catch{}
 const music=musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEvent,songRow,clip,fav,norm,listen,updateControls,choose,current:()=>current,english:document.documentElement.lang==='en'});
 function toast(msg){const el=$('#toast');(pop.open?inside:document.body).append(el);el.innerHTML=msg;el.classList.add('on');clearTimeout(autoToast);autoToast=setTimeout(()=>{el.classList.remove('on');$("#site").append(el)},3600)}
@@ -193,11 +193,7 @@ listen(historyBody,'click',ev=>{
 showHistory(location.hash==='#timeline')
 
 const moods=[['初次见面',4,11,9,5,7],['想念一个人',47,12,3,1,10,0],['留给自己',13,14,15,2,16],['和朋友一起',27,32,17,34,29],['和你在现场',70,69,73,71,72,67],['翻唱时光',53,54,55,57,59,60],['更多合作',48,49,50,65,66,64],['回家过年',30,24,25,28,23,64]];
-function renderMusic(){
- $('#vibes').innerHTML=moods.map((a,i)=>`<button data-mood="${i}" aria-pressed="${i===tab}">${a[0]}</button>`).join('');
- $('#albums').innerHTML=moods[tab].slice(1).map(id=>`<div class="album"><button data-song="${id}"><img loading="lazy" src="img/${songs[id].img}.jpg" alt="">${esc(songs[id].title)}</button>${clip(id)}<small>${date(songs[id].date)} · ${music.label(songs[id])}</small></div>`).join('');
- updateControls()
-}
+function renderMusic(){music.shelf(tab,moods,next=>{tab=next;renderMusic()})}
 const tour=[['云顶','云星剧场','2025-12-13'],['美里','美里室内体育馆','2026-03-14'],['新加坡','The Star Theatre','2026-03-28'],['台北','Zepp New Taipei','2026-04-16','2026-04-17'],['巴厘岛','Lotus Pond, GWK','2026-06-06'],['槟城','Setia SPICE Arena','2026-06-27'],['悉尼','Roundhouse','2026-08-25'],['墨尔本','Forum Melbourne','2026-08-27'],['伦敦','Clapham Grand','2026-09-02'],['香港','麦花臣场馆','2026-10-03','2026-10-04'],['吉隆坡','Unifi Arena','2026-12-12','2026-12-13']];
 const tourImages=['gent69','show211_09','sp24','show179_04','show149_05','pcyp58','show93_02','show88_06','show84_01','show66_03','kl5']
 let activeCity=0,night=0,photoAt=0
@@ -224,7 +220,7 @@ function renderTour(i,n=0){
  paintTourPicture()
 }
 
-function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)} · ${music.label(s)}</small></span></button>${fav('s'+id)}</div>`}
+function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)} · ${esc(music.descriptors(s).join(" · ")||music.label(s))}</small></span></button>${fav('s'+id)}</div>`}
 function smallEvent(e){return `<div class="row"><button class="result" data-event="${e.id}"><span><small>${date(e.date)} · ${e.kind}</small>${esc(e.title)}</span></button>${fav(e.id)}</div>`}
 let stack=[],page=null;
 function modal(title,body,load){
@@ -249,7 +245,7 @@ function media(e){
 }
 const teamStories=[['huataipei','台北重逢'],['huaxuan','Huaxuan 加入团队'],['lostcontrolfound','成立公司'],['lostcontrol','跨年官宣'],['lcstudio','实体工作室'],['lcgolf','团队日常'],['lostfive','五人的全女班']]
 function personalPath(id){
- const routes={feb26:[['birthday21','21 岁的蛋糕'],['eb24bfa3ae','生日专场'],['onevoice24','第一位听众']],may23:[['e16e5c3b16','第一块应援牌'],['ecba1a3a8c','梦里的妈妈'],['e76fca57c5','没有接通的电话'],['e7118decd3','为什么在云顶开唱']],eadb757556:[['may23','5 月 23 日的思念']]}
+ const routes={e7118decd3:[['may23','为什么是 5 点 23 分？'],['gentingletter','开票后的信'],['ee9d4a46e3','首场个唱现场与歌单']],e0be0736ca:[['twowishes','2023 年的拍戏日记'],['e1fab31232','电影《半斤百两》'],['e95b7ca9d2','电影《老婆，我爱你！》']],taiwantrip:[['surprisetrip','在台下找一位旅伴'],['taiwanbooth','在台湾拍大头贴']],eightysen:[['gala2026','第二年的春晚'],['redpacket','新年的红包']],gala2026:[['redpacket','新年的红包']],feb26:[['birthday21','21 岁的蛋糕'],['eb24bfa3ae','生日专场'],['onevoice24','第一位听众']],may23:[['e16e5c3b16','第一块应援牌'],['ecba1a3a8c','梦里的妈妈'],['e76fca57c5','没有接通的电话'],['e7118decd3','为什么在云顶开唱']],eadb757556:[['may23','5 月 23 日的思念']]}
  return routes[id]?'<div class="teamPath" role="group" aria-label="相关故事">'+routes[id].map(([key,name])=>'<button data-event="'+key+'">'+name+'</button>').join('')+'</div>':''
 }
 function teamPath(id){
@@ -542,7 +538,6 @@ listen(document,'click',ev=>{
  if(d.song!=null)songPage(Number(d.song));
  if(d.track!=null){let n=Number(d.track);n===current?toggle():choose(n)}
  if(d.year!=null){timelineYear=d.year;timeline(true);$('#years [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}
- if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0;$('#vibes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
  if(d.city!=null){
   renderTour(+d.city,+(d.night||0));
   const current=$('#cities [aria-pressed=true]');
@@ -680,7 +675,7 @@ const eBy=id=>events.find(e=>e.id===id),onDate=d=>events.find(e=>e.date===d&&e.k
 const aud=$('#audio'),pop=$('#pop'),inside=$('#inside');
 const trackIds=Object.values(songs).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>t.id);
 const order=[4,11,12,9,5,7,...trackIds.filter(id=>![4,11,12,9,5,7].includes(id))];
-let current=4,muteMini=false,started=false,autoToast,timelineYear='',descending=false,timelinePage=0,tab=0;
+let current=4,muteMini=false,started=false,autoToast,timelineYear='',descending=false,timelinePage=0,tab='original';
 let saved=new Set;try{saved=new Set(JSON.parse(localStorage.getItem('hearDior.love')||'[]'))}catch{}
 const music=musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEvent,songRow,clip,fav,norm,listen,updateControls,choose,current:()=>current,english:document.documentElement.lang==='en'});
 function toast(msg){const el=$('#toast');(pop.open?inside:document.body).append(el);el.innerHTML=msg;el.classList.add('on');clearTimeout(autoToast);autoToast=setTimeout(()=>{el.classList.remove('on');$("#site").append(el)},3600)}
@@ -802,11 +797,7 @@ listen(historyBody,'click',ev=>{
 showHistory(location.hash==='#timeline')
 
 const moods=[['Start here',4,11,9,5,7],['Missing you',47,12,3,1,10,0],['For yourself',13,14,15,2,16],['With friends',27,32,17,34,29],['On stage',70,69,73,71,72,67],['Covers',53,54,55,57,59,60],['More voices',48,49,50,65,66,64],['Lunar New Year',30,24,25,28,23,64]];
-function renderMusic(){
- $('#vibes').innerHTML=moods.map((a,i)=>`<button data-mood="${i}" aria-pressed="${i===tab}">${a[0]}</button>`).join('');
- $('#albums').innerHTML=moods[tab].slice(1).map(id=>`<div class="album"><button data-song="${id}"><img loading="lazy" src="img/${songs[id].img}.jpg" alt="">${esc(songs[id].title)}</button>${clip(id)}<small>${date(songs[id].date)} · ${music.label(songs[id])}</small></div>`).join('');
- updateControls()
-}
+function renderMusic(){music.shelf(tab,moods,next=>{tab=next;renderMusic()})}
 const tour=[['Genting','Arena of Stars','2025-12-13'],['Miri','Miri Indoor Stadium','2026-03-14'],['Singapore','The Star Theatre','2026-03-28'],['Taipei','Zepp New Taipei','2026-04-16','2026-04-17'],['Bali','Lotus Pond, GWK','2026-06-06'],['Penang','Setia SPICE Arena','2026-06-27'],['Sydney','Roundhouse','2026-08-25'],['Melbourne','Forum Melbourne','2026-08-27'],['London','Clapham Grand','2026-09-02'],['Hong Kong','MacPherson Stadium','2026-10-03','2026-10-04'],['Kuala Lumpur','Unifi Arena','2026-12-12','2026-12-13']];
 const tourImages=['gent69','show211_09','sp24','show179_04','show149_05','pcyp58','show93_02','show88_06','show84_01','show66_03','kl5']
 let activeCity=0,night=0,photoAt=0
@@ -833,7 +824,7 @@ function renderTour(i,n=0){
  paintTourPicture()
 }
 
-function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)} · ${music.label(s)}</small></span></button>${fav('s'+id)}</div>`}
+function songRow(id){const s=songs[id];return `<div class="row">${clip(id)}<button class="result" data-song="${id}"><img src="img/${s.img}.jpg" alt="" loading="lazy"><span>${esc(s.title)}<small>${esc(s.artist)} · ${s.date.slice(0,4)} · ${esc(music.descriptors(s).join(" · ")||music.label(s))}</small></span></button>${fav('s'+id)}</div>`}
 function smallEvent(e){return `<div class="row"><button class="result" data-event="${e.id}"><span><small>${date(e.date)} · ${e.kind}</small>${esc(e.title)}</span></button>${fav(e.id)}</div>`}
 let stack=[],page=null;
 function modal(title,body,load){
@@ -858,7 +849,7 @@ function media(e){
 }
 const teamStories=[['huataipei','Taipei reunion'],['huaxuan','Huaxuan joins the team'],['lostcontrolfound','Starting the company'],['lostcontrol','New Year announcement'],['lcstudio','The studio'],['lcgolf','Team life'],['lostfive','The five women']]
 function personalPath(id){
- const routes={feb26:[['birthday21','21 birthday cakes'],['eb24bfa3ae','Birthday concert'],['onevoice24','The first listener']],may23:[['e16e5c3b16','Her first fan sign'],['ecba1a3a8c','A dream about Mum'],['e76fca57c5','The missed call'],['e7118decd3','Why Genting']],eadb757556:[['may23','Remembering Mum on 23 May']]}
+ const routes={e7118decd3:[['may23','Why 5.23 pm?'],['gentingletter','A letter after ticket sales'],['ee9d4a46e3','First concert and setlist']],e0be0736ca:[['twowishes','Acting diary, 2023'],['e1fab31232','Money Game'],['e95b7ca9d2','3 Good Guys']],taiwantrip:[['surprisetrip','Finding a travel companion'],['taiwanbooth','A Taiwan photo booth']],eightysen:[['gala2026','The second New Year show'],['redpacket','Red packets']],gala2026:[['redpacket','Red packets']],feb26:[['birthday21','21 birthday cakes'],['eb24bfa3ae','Birthday concert'],['onevoice24','The first listener']],may23:[['e16e5c3b16','Her first fan sign'],['ecba1a3a8c','A dream about Mum'],['e76fca57c5','The missed call'],['e7118decd3','Why Genting']],eadb757556:[['may23','Remembering Mum on 23 May']]}
  return routes[id]?'<div class="teamPath" role="group" aria-label="Related stories">'+routes[id].map(([key,name])=>'<button data-event="'+key+'">'+name+'</button>').join('')+'</div>':''
 }
 function teamPath(id){
@@ -1158,7 +1149,6 @@ listen(document,'click',ev=>{
  if(d.song!=null)songPage(Number(d.song));
  if(d.track!=null){let n=Number(d.track);n===current?toggle():choose(n)}
  if(d.year!=null){timelineYear=d.year;timeline(true);$('#years [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}
- if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0;$('#vibes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
  if(d.city!=null){
   renderTour(+d.city,+(d.night||0));
   const current=$('#cities [aria-pressed=true]');
@@ -1303,6 +1293,100 @@ displayLanguage(preferredLanguage());
 function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEvent,songRow,clip,fav,norm,listen,updateControls,choose,current,english}){
  const tr=(a,b)=>english?b:a;
  const pop=$('#pop'),aud=$('#audio');
+ // Songwriting and performance can overlap. Use the same filters on the shelf and in search.
+ const names={
+  original:tr('原创作品','Originals'),solo:tr('词曲独作','Written solely by Dior'),
+  collab:tr('合作作品','Collaborations'),cover:tr('翻唱作品','Covers'),vocal:tr('其他演唱','Other vocals'),
+  live:tr('现场版','Live'),version:tr('特别版本','Alternates')
+ };
+ const shelves=['original','collab','cover','vocal','live','version'];
+ const playlists={
+  original:['PLrTu3wyNtWnTsVDxAi-v5ZoxT_mAy2AQB',tr('我的原创','Originals')],
+  ny:['PLrTu3wyNtWnRfcppkSQTYNwEH0RC1yXpH',tr('原创新年歌','Lunar New Year originals')],
+  cover:['PLrTu3wyNtWnR5GZGZLdMS00hoyYLfA66A',tr('翻唱','Covers')]
+ };
+ const playlistLink=key=>link(tr('大颖的歌单 · ','Dior’s playlist · ')+playlists[key][1],'https://www.youtube.com/playlist?list='+playlists[key][0],'yt');
+ const matches=(s,key)=>key==='all'||(key==='video'?!!s.youtube:key==='audio'?!!s.src:(s.categories||[s.format]).includes(key));
+ const filtered=key=>order.filter(id=>matches(songs[id],key));
+ function descriptors(s){
+  const labels=[];
+  if(matches(s,'original'))labels.push(tr('原创','Original'));
+  if(matches(s,'solo'))labels.push(names.solo);
+  if(s.cowritten)labels.push(tr('共同创作','Co-written'));
+  if(matches(s,'cover'))labels.push(tr('翻唱','Cover'));
+  if(s.joint)labels.push(tr('合作演唱','Joint performance'));
+  if(matches(s,'vocal'))labels.push(names.vocal);
+  if(s.debut)labels.push(tr('现场新歌','New song performed live'));
+  if(matches(s,'live'))labels.push(names.live);
+  if(matches(s,'version'))labels.push(names.version);
+  return labels;
+ }
+ function provenance(s){
+  const refs=[];
+  if(s.playlist)refs.push(playlistLink(s.playlist));
+  if([51,65].includes(s.id))refs.push(link(tr('原曲署名','Original song credits'),videoUrl(songs[11]),'yt'));
+  if(s.id===29)refs.push(link(tr('六仔哥 · 2023 年版本','2023 recording by Liu Zai Ge'),'https://www.youtube.com/watch?v=GNuhlwCrB24','yt'));
+  if(s.id===69)refs.push(link(tr('YesBoss · 创作名单','YesBoss · Writing credits'),'https://yes-boss.asia/movieanddrama/101729/'));
+  return `<div class="song-credit">
+   <div>${descriptors(s).map(label=>`<span>${esc(label)}</span>`).join('')}</div>
+   ${s.writing?`<small>${esc(s.writing)}</small>`:''}
+   ${refs.length?`<div class="credit-links">${refs.join('')}</div>`:''}</div>`;
+ }
+ const albumStrip=$('#albums'), categories=$('#vibes'), note=$('#shelfNote'), changeMode=$('#moodSwitch');
+ const directions=[$('#prevAlbums'),$('#nextAlbums')];
+ function updateArrows(){
+  const max=albumStrip.scrollWidth-albumStrip.clientWidth;
+  directions[0].disabled=albumStrip.scrollLeft<=2;
+  directions[1].disabled=albumStrip.scrollLeft>=max-2;
+  directions[0].parentElement.hidden=max<=2;
+ }
+ for(const [i,b] of directions.entries())listen(b,'click',()=>{
+  const step=(albumStrip.children[1]?.offsetLeft||0)-(albumStrip.children[0]?.offsetLeft||0);
+  const count=Math.max(1,Math.floor((albumStrip.clientWidth+25)/Math.max(1,step)));
+  albumStrip.scrollBy({left:(i?1:-1)*count*step,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+ });
+ listen(albumStrip,'scroll',updateArrows,{passive:true});
+ listen(window,'resize',updateArrows,{passive:true});
+ function shelf(state,moods,set){
+  const mood=typeof state==='number',key=mood?null:state;
+  const active=key==='solo'?'original':key;
+  const values=mood?moods[state].slice(1):filtered(key);
+  const hint={
+   original:tr('按大颖的原创歌单及词曲署名整理，包含共同创作。','From Dior’s original playlists and songwriting credits, including co-writes.'),
+   solo:tr('大颖独自作词、作曲，同一首歌可有多个版本。','Dior wrote both words and music. Some songs have multiple versions.'),
+   collab:tr('和别人一起写，或一起唱。合作翻唱也收在这里。','Songs Dior co-wrote or performed with others, including covers.'),
+   cover:tr('从房间里的翻唱，到演唱会上的限定曲。','From bedroom covers to one-night performances on tour.'),
+   vocal:tr('别人写的歌，由大颖唱给你听。','Songs by other writers, sung by Dior.'),
+   live:tr('收录官方现场版和歌迷直拍。','Official live videos and fan recordings.'),
+   version:tr('不插电、混音和变速版本。','Acoustic, remixed and sped-up versions.')
+  };
+  changeMode.setAttribute('aria-pressed',String(mood));
+  changeMode.textContent=mood?tr('按作品分类','By category'):tr('按心情听','Play by mood');
+  changeMode.onclick=()=>set(mood?'original':0);
+  categories.innerHTML=mood?
+   moods.map(([name],i)=>`<button data-mood="${i}" aria-pressed="${state===i}">${esc(name)}</button>`).join(''):
+   shelves.map(k=>`<button data-category="${k}" aria-pressed="${k===active}">${names[k]} <span>${filtered(k).length}</span></button>`).join('');
+  categories.onclick=ev=>{
+   const b=ev.target.closest('button');if(!b)return;
+   set(mood?Number(b.dataset.mood):b.dataset.category);
+   categories.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  };
+  const soloToggle=active==='original'?`<button class="solo-filter" aria-pressed="${key==='solo'}">${key==='solo'?'✓ ':''}${tr('只看词曲独作','Written solely by Dior')}</button>`:'';
+  note.innerHTML=mood?esc(moods[state][0]):`<span>${hint[key]}</span>${soloToggle}<button class="view-group">${tr('查看全部 '+values.length+' 个版本','View all '+values.length+' tracks')} ${ic('chevron')}</button>`;
+  const solo=note.querySelector('.solo-filter');
+  if(solo)solo.onclick=()=>{set(key==='solo'?'original':'solo');note.querySelector('.solo-filter').focus({preventScroll:true})};
+  const view=note.querySelector('.view-group');
+  if(view)view.onclick=()=>queue(key);
+  albumStrip.innerHTML=values.map(id=>{
+   const s=songs[id];
+   const meta=key==='collab'?(s.joint?s.artist:tr('共同创作','Co-written')):key==='original'||key==='solo'?descriptors(s).slice(1).join(' · '):label(s);
+   return `<div class="album"><button data-song="${id}"><img loading="lazy" src="img/${s.img}.jpg" alt="">${esc(s.title)}</button>${clip(id)}<small>${date(s.date)} · ${esc(meta||label(s))}</small></div>`;
+  }).join('');
+  albumStrip.scrollLeft=0;
+  updateArrows();
+  updateControls();
+ }
+
  const isVideo=s=>!s.src&&!!s.youtube;
  const videoUrl=s=>'https://www.youtube.com/watch?v='+s.youtube;
  const service=s=>isVideo(s)?'YouTube':s.url.includes('spotify.com')?'Spotify':'Apple Music';
@@ -1361,23 +1445,23 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
   modal(tr('歌曲故事','Song story'),`<div class="reading">
    <div class="sectionTop"><span class="badge">${date(s.date)} · ${s.uploadDate?tr('影片发布','Uploaded'):label(s)}</span>${fav('s'+id)}</div>
    <div class="row songIntro"><img src="img/${s.img}.jpg" alt="" width="105" height="105"><div><h3>${esc(s.title)}</h3><small>${esc(s.artist)}</small></div>${clip(id)}</div>
+   ${provenance(s)}
    <div class="links">${buttons.join(' ')}</div>
    ${s.credit?`<small class="sourceNote">${esc(s.credit)}</small>`:''}
    <p>${esc(desc)}</p>${stories.map(smallEvent).join('')}
    ${versions?`<h4>${tr('同一首歌，换个版本听','Other versions')}</h4>${versions.filter(n=>n!==id).map(songRow).join('')}`:''}
    </div>`)
  }
- function queue(){
-  const groups=[['all',tr('全部','All')],['audio',tr('试听','Audio')],['cover',tr('翻唱','Covers')],['live',tr('现场','Live')],['version',tr('其他版本','Alternates')],['video','YouTube']];
-  let word='',group='all';
+ function queue(initial='all'){
+  const groups=[['all',tr('全部','All')],...Object.entries(names),['audio',tr('试听','Audio')],['video','YouTube']];
+  let word='',group=initial;
   const placeholder=tr('搜歌名、歌手或年份','Title, artist or year');
   function bind(){
    const q=$('#queueQuery'),tabs=$('#queueTabs');
    const render=()=>{
-    const test={all:s=>true,audio:s=>!!s.src,video:s=>!!s.youtube,cover:s=>!!s.cover,live:s=>s.format==='live',version:s=>s.format==='version'};
     const list=order.filter(id=>{
      const s=songs[id];
-     return test[group](s)&&norm([s.title,s.artist,s.original,s.date,s.credit||'',s.alias||'',label(s),service(s)].join(' ')).includes(norm(word.trim()))
+     return matches(s,group)&&norm([s.title,s.writing||'',...descriptors(s),s.artist,s.original,s.date,s.credit||'',s.alias||'',label(s),service(s)].join(' ')).includes(norm(word.trim()))
     });
     for(const t of tabs.children)t.setAttribute('aria-pressed',String(t.dataset.mode===group));
     $('#queueCount').textContent=tr(list.length+' 个版本 · 点击歌名读故事',list.length+' tracks · Select a title for its story');
@@ -1408,5 +1492,5 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
   modal(tr('最近的大颖','Latest news'),`<div class="bulletin">${coming}${news.map(row).join('')}<button data-action="recentTimeline" class="simple">${tr('从最新一条读时光轴','Timeline · newest first')}${ic('down')}</button></div>`)
  }
  bulletin();
- return {isVideo,isCurrentVideo,showVideo,draw,deck,queue,latest,songPage,label,service,audioShuffle};
+ return {shelf,descriptors,isVideo,isCurrentVideo,showVideo,draw,deck,queue,latest,songPage,label,service,audioShuffle};
 }
