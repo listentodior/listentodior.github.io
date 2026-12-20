@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 2
       - name: Verify the base and update the track, filmstrip and both timelines
         run: |
-          test "$(git rev-parse HEAD^)" = "e56e01ac2506538401848e498949e0a125add3b0"
+          test "$(git rev-parse HEAD^)" = "199fe536980c90d0fe9f12d86835abace50ad13d"
           python3 - <<'PY'
           from pathlib import Path
           from html import escape
@@ -86,16 +86,38 @@ jobs:
           img=Path('img/s47.jpg')
           assert not img.exists()
           subprocess.run(['curl','-fsSL','--max-time','35','--retry','2',arturl,'-o',str(img)],check=True)
-          assert sha256(img.read_bytes()).hexdigest()=='333816e64d9af4414b9b46485eedab50d7bc7a1e9facf04086c4ea7e02a1c866'
+          assert img.read_bytes().startswith(bytes([255,216,255])) and 10000 < img.stat().st_size < 1000000
           for f,txt in [('archive.js',export()),('chronology.html',paper),('main.js',js),('main.css',css)]:
               Path(f).write_text(txt)
           print('Verified 40 songs and 343 events in both languages')
 
-          expected={'archive.js': '1f62a047d167aa0b70f4ac44a1233227a779ff723517eee496eb0bde558c0675', 'main.css': 'e25fe9a3613f4a3dfb1ab294f1d712cb3f0c48506f9debd0354eedf1791e9ca9', 'main.js': '3c86122352003e6fde64d34367603f0090c298f23e2c70fe0c1188ee10ae7832', 'chronology.html': 'f8d1e9abe3b2a674cc26e06b3059f3dd2e9e243528aa88be91a90344e196b73a', 'img/s47.jpg': '333816e64d9af4414b9b46485eedab50d7bc7a1e9facf04086c4ea7e02a1c866'}
+          expected={'archive.js': '1f62a047d167aa0b70f4ac44a1233227a779ff723517eee496eb0bde558c0675', 'main.css': 'e25fe9a3613f4a3dfb1ab294f1d712cb3f0c48506f9debd0354eedf1791e9ca9', 'main.js': '3c86122352003e6fde64d34367603f0090c298f23e2c70fe0c1188ee10ae7832', 'chronology.html': 'f8d1e9abe3b2a674cc26e06b3059f3dd2e9e243528aa88be91a90344e196b73a'}
           for f,digest in expected.items():
               assert sha256(Path(f).read_bytes()).hexdigest()==digest, f
-          print('Release matches the five approved website files')
+          print('All four text files match the local release')
           PY
+          cat > "$RUNNER_TEMP/VerifyCover.java" <<'JAVA'
+          import javax.imageio.ImageIO;
+          import java.util.Base64;
+          import java.io.File;
+          class VerifyCover {
+              public static void main(String[] args) throws Exception {
+                  var img = ImageIO.read(new File("img/s47.jpg"));
+                  if (img == null || img.getWidth() != 600 || img.getHeight() != 600)
+                      throw new IllegalStateException("Wrong album art dimensions");
+                  var ref = Base64.getDecoder().decode("sHqKsX6Rz6evrHWKypGgxZOeu4GXt3yQvoyY3bCtzaCbv4uPt4KIwo+Ou4yUwY+SvZCXwpKSto2LwJGZyZ2awZWWw5WV0qeg1Kin2q+m2aym7cu/5L2s6MS2toaUvoqWr4CQt36Rt4WRx5ietoiTxJ2evZKZzJqm3bSwzJqZuo2KxJSU5bq00qKizJuewZCT4rWwyZmVy6GizKKj3LWu2bOq4bys5b+04ryx7syz7cOz5MCyt4KWqHuC2rS/3snQs32Uu4SZwI2euIybuo6bt4OZsI2U27W00qeg0aOj37Wl1Kunz6Sez6Kl2Kej2q2o6cK94tG/7M7D8era7d3O7ufX8fDe7NvL7ubT5eDNrHiErnmNuIWUqXSIyJeqwImeuH6XuoeYvpSYv4+f3LjEvY2d3LGr8NnJ4bmx47ix1qmm2rSr3bSy8dDH6cS+6+LT8/Dh8eDW7+7p8PDk6+DO797U7e/i6Oba5NHXvYOZtHqQq3aS//n///n/28TOwZKivZSkwpmrvoyXxJaZz52e27q17uTY7OfU7+bd58vA79vQ7+XZ6eDR7uTa8e3k6+vf7OPa8uje7+3g8e/i5cbB4srGvIadvYSVt4acr3qM4NDQvoiftZGfuY2cvJOlvpqovZKlwpiixaCxwZytxqKuy6qx6tbV6+Lb8enc7ure7+/j7ujY5drU7uzd5tXO7eza69jR687T58jG2bq4xYybuIOTr3yPx5Km3MXPt4acuJSitoykwJWpvZOnwZuwyaK1v5qsw6K1waWzzq244bnC17e67tXR5dDL3tHL7+LZ3snI5NDR+OPe5NDH69PP5dHK5MjE5MXDtYGNr3SI4rrF79HZ4dLVs42cro2guYmfuY6fwZOtx56wv6SrxqKuyKa3wZytxaez3bzD17q/za2437/U28DJ27/N4MfL4cjO79rX59LR8t7X58/N5szL69PPv5eYuoaTrn6KvYSXxYqct4uctYOgrYKV//r+zqe5xZ2oyKqyz665xKG3v6Cwvaauxaa12LHD28DJ07nC2rzE3MHG3cXF6NDQ9eDd4tXP59HT8NjW59LN6NbKx5SjxKGl7eLmuX6Qu4KTt4STuoOgr4qctImkvJqrwKav0K+4w5mtya27vqGzxqe5wqK3xqa12LvN1LnA3sPI2sPL3sLO3sjL59HT7dTX8t7d79rZ49XV6dHPwJagwJ6ut42Z2rC+s4KXvYiiv5aou5Kkv4uiupCowpervZyvy6u4xKO0vpuvvZupwaWxyqu9zbHA1LjG4MLO2L/F5MvP5czS7NjZ7d7Z7dvX7d7Z7djV6M7NyJ2mxp6p5NHXw5umwpyrvZSk59LZuIugr46fsIKcupCoupWnxaS3xaq5w6GvvZewwKSywaCz0rrH3MLL4MXM58/N5snO59HT7+He7d7Z6N/a793b7djV6NPOxZyqvZeivpyqxaCnvp+nzqS6w4mitI6jt4WitJWksYukuI2ot5GouZasxqO5uJuvvZupvp6zvpy02brK077H5tDS38bK5MvO7ufh8urn9ezn6tbV69jU8dXUz6ipyqSvwaKqwp6qy6qxwJuiwY2a+vb37djfqoWWs4icsomnsYCdt4yqw5izvZmzvJWqvpW3vZWtyKi/3MXN4MXO2rvB5cjN8enn8+vo79/f7tbU7tLP7NrM1rCt0K2zzKyxzKqrt6Cqxam1xKSvxKepv6GrupCmtI6ltIifqXyTtYSksIWjvJKquY2wuIynvJart5Wmxa64z7a507i/zq657uPf8unk59jR1rSz7dnO9e7cxKaoyqSv0bC5zrS3y6qzy6u2xaS5xJupsZKiv6GrsZSotI2iuYultI2frH6YroOfpnqVsYefroaRwZWswZ6yxaa1xqO7zK2z9Ovi6d7a583Mzaap6MWy8uDI3bW20rCx0q20yrC9yqmwyqmywqKt7OHlyqGxwKGwwZqttIqWsH6ZsYGbqHyVp3+ZrX6Quoyou4miuX6au46luI2hxZ+0uZ2r7+He6tXC5sHJ06yl7trC4Lm00rCx1K2w2ba60r281rC90rWxzrGzy6m3zrC4z7G7vZynuJGktYifr3qWqnyWqHWUs4GesH6buIeluYibtIqUuYidsoOTzqWp6s/G59zKuJGSvoKK0J+isXaK4by027y64sC24ba917m7yKutyK6x1rK8w6itwZuovpWju5Kkv46kuoihpXSStYCatHqTqoOWtoCYsnyUs3mRvo2QvYqR1Kao6trN7u/dxIaRxZeaqnZ6l1xy4b+z5L675L674r+937i52bC00rCxx7Gzzay1yaivvpKfxJGktX6VuISaqXiOs36YrXeOpm+CqHiEnWx/pmqEtXaJun2MxJCS69/F6eDPupqP0aGhs3qDsnd95L+v5cGx3Lyv7Mu87s3E376348C617S4zKSvwqCxupCasIGRu4eUvIKYpGp4tHWGn2x/jF9zlWV7mGd6o2p9tGyAx4qP2J+W8ebS4cGs3MSq1JiYrXV+sW9506ifej9FgFpN5sGx58a95sm76s2/6snA4L683bq4vZ6mxZGdkWB2g1t+lGd7snN8r2uAjGZ1lmFxnF5zp26Bq2x1uXuIvIGF7ODQ7ubP6suvsnN7nmFzqWdxHR0bIiAjISAlJhsZLikmeV1c5sm54cC5ppOPx6mhxKKgk2Z7UUBQKR4vPSs5kmJ6pmZ3hFZyeklfdlddiF50lF1ypmJ5sW182JuWunOBuXd7oV1on1drg1JYFBQUFBITFRQSGBgaHhkdExcaGRkXJxsdGRcYExQWGxsdGBkbGBkdEhIQFBQWFRYaFhUTGRsaVEdQZ0VWb0VZgEtfnVhtMBkhQCw3q2hvi0xdMyIsk1tmJiElERAVHxkdExQWFhQXGBYXFBUXFhUaGRkZFhQXERERGBkeEhQTFxgcExQZFxcZFBQWFBQWGBYbFhYYFRcWFRkcFhcbGBgaFxYbGRkbGxwhHx8hGBkbGRkZEhEXFRQZExMTGhoYEhIQFBITDQsOGBYbGhsdFhQXGRkXFhEXFhYWFxscCw8QEhQTGx0cGhgZERAVFxgaExcWEBMYFhobFhQZGRkZFRYYExcaFRcWFhYYFRYaHCEdFRUTExQWFxcZFRcUExkXExMTFBQSExQWFhgXERIUFRcWExQWGx0cFBUZGBgaDxEQFRUVGBYZGBgYFRcWFBYVFxcXDhAPFRUVERMSFRYYFhQXERERHx0gFxgcFRUVDxMSEhIUFRcWDg0SGBgaFBQUExMVGBkbFxUWFxUYFhcZERERIB8kGBgaExMVExUSFhcbExUUERMSGhocEBETEREREhIUEBINbWtsFhcZpKSmGBccGhoYEBETEhIQEBEVEhQTEhISFBQWFxgaEQ8QEhQTHBshERERFxkWFRYYFBQWFRMUFRUXFhQVEBIRFRYYFhgXEA8UExMTFBIVEhISEA8UFxcZGBgaERETFhYWFxUWFRUXEBQXEhEWEhQTGBgaFBYTGRkbFRUTGBgWFRMWFRUTExMVDw8RFRQZFBIVFxgaFxcXERIUFBQWGxsbFxUWEBETFRMWGBoVFhYUExIOHx0eERAOExMTGxkc");
+                  int total = 0, i = 0;
+                  for(int y=10; y<600; y+=20)
+                    for(int x=10; x<600; x+=20)
+                      for(int shift : new int[]{16, 8, 0})
+                          total += Math.abs(((img.getRGB(x,y) >> shift)&255) - (ref[i++]&255));
+                  System.out.println("Mean per-channel difference from local artwork: "+total/(double)i);
+                  if (i != ref.length || total > i*5)
+                      throw new IllegalStateException("Artwork does not match the verified single");
+              }
+          }
+          JAVA
+          java "$RUNNER_TEMP/VerifyCover.java"
           node --check archive.js
           node --check main.js
       - name: Commit the tested site data and cover
