@@ -107,8 +107,8 @@ function updateControls(){
 }
 function checkMini(){$('.mini').hidden=!started||muteMini||aud.paused||$('#deck').getBoundingClientRect().bottom>72}
 function fail(){if(controller.signal.aborted)return;if(started&&!music.isCurrentVideo())toast('暂时无法试听　'+link('在 '+music.service(songs[current])+' 打开',songs[current].url));updateControls()}
-function choose(id,play=true){
- current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;music.deck(s);
+function choose(id,play=true,audioOnly=false){
+ current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;music.deck(s,audioOnly);
  if(music.isVideo(s)){
    aud.pause();started=false;
    if(aud.hasAttribute('src')){aud.removeAttribute('src');aud.load()}
@@ -119,8 +119,7 @@ function choose(id,play=true){
  if(aud.getAttribute('src')!==s.src)aud.src=s.src;
  wave();if(play){started=true;muteMini=false;aud.muted=false;aud.play().catch(e=>{if(e.name!=='AbortError')fail()})}updateControls()
 }
-function toggle(){if(music.isCurrentVideo()){music.showVideo(songs[current]);return}if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current);return}aud.play().catch(fail)}
-function advance(by){choose(order[(order.indexOf(current)+by+order.length)%order.length])}
+function toggle(){if(music.isCurrentVideo()){music.showVideo(songs[current]);return}if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current,true,music.audioOnly());return}aud.play().catch(fail)}
 for(let type of ['play','pause','volumechange','ended'])listen(aud,type,updateControls)
 for(let type of ['timeupdate','loadedmetadata','durationchange'])listen(aud,type,sync)
 listen(aud,'ended',()=>{aud.currentTime=0;started=false;checkMini()})
@@ -509,7 +508,7 @@ function credits(){
  <div class="links">${link('吉隆坡 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('云顶 · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('新加坡 · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('槟城 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>收藏只存于当前浏览器和设备。全站无需注册。</p></div>`)
 }
 const actions={setguide:sets.guide,promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
- play:toggle,next:()=>advance(1),prev:()=>advance(-1),random:()=>{let others=order.filter(id=>id!==current);choose(others[Math.floor(Math.random()*others.length)])},mute:()=>aud.muted=!aud.muted,nowheart:()=>flipSave('s'+current),now:()=>songPage(current),
+ play:toggle,next:()=>music.advance(1),prev:()=>music.advance(-1),random:music.audioShuffle,mute:()=>aud.muted=!aud.muted,nowheart:()=>flipSave('s'+current),now:()=>songPage(current),
  hide:()=>{muteMini=true;aud.pause();checkMini()},sort:()=>{descending=!descending;$('[data-action=sort] span').textContent=descending?'从晚到早':'从早到晚';timeline(true)},
  search:()=>modal('搜索档案',`<label class="search">${ic('search')}<input type="search" id="query" aria-label="输入搜索词" placeholder="搜索歌名、语录、品牌、城市或日期" autocomplete="off"></label><div id="results"></div>`,()=>{$('#query').oninput=search;$('#query').focus();search()}),
  favorites:()=>modal('我的收藏','<div class="footnote">保存在此设备的浏览器中</div><div id="favList"></div>',paintFaves),
@@ -613,7 +612,7 @@ paintQuote(prior?.quoteIndex||0);
 timeline();renderTour(prior?.activeCity||0,prior?.night||0);
 if(prior?.setOpen&&$('#tourSet details'))$('#tourSet details').open=true;
 if(prior){photoAt=prior.photoAt;paintTourPicture();$('#years').scrollLeft=prior.yscroll}
-renderMusic();choose(current,false);sky();scrollUpdate();
+renderMusic();choose(current,false,prior?.audioOnly);sky();scrollUpdate();
 
 listen(window,'scroll',scrollUpdate,{passive:true});listen(window,'resize',()=>{sky();sync();scrollUpdate()});
 
@@ -629,7 +628,7 @@ listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||/^song-\d+$/
 if(!prior)openDeepLink()
 
 return function stop(){
- const snapshot={setOpen:!!$('#tourSet details')?.open,current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
+ const snapshot={audioOnly:music.audioOnly(),setOpen:!!$('#tourSet details')?.open,current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
  controller.abort();heroVisible.disconnect();
  clearTimeout(rotationTimer);clearTimeout(autoToast);
  $('#toast')?.remove();
@@ -710,8 +709,8 @@ function updateControls(){
 }
 function checkMini(){$('.mini').hidden=!started||muteMini||aud.paused||$('#deck').getBoundingClientRect().bottom>72}
 function fail(){if(controller.signal.aborted)return;if(started&&!music.isCurrentVideo())toast('Preview unavailable '+link('Open in '+music.service(songs[current]),songs[current].url));updateControls()}
-function choose(id,play=true){
- current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;music.deck(s);
+function choose(id,play=true,audioOnly=false){
+ current=Number(id);let s=songs[current];$('#cover').src='img/'+s.img+'.jpg';$('#playing').textContent=$('#miniName').textContent=s.title;$('#by').textContent=s.artist;music.deck(s,audioOnly);
  if(music.isVideo(s)){
    aud.pause();started=false;
    if(aud.hasAttribute('src')){aud.removeAttribute('src');aud.load()}
@@ -722,8 +721,7 @@ function choose(id,play=true){
  if(aud.getAttribute('src')!==s.src)aud.src=s.src;
  wave();if(play){started=true;muteMini=false;aud.muted=false;aud.play().catch(e=>{if(e.name!=='AbortError')fail()})}updateControls()
 }
-function toggle(){if(music.isCurrentVideo()){music.showVideo(songs[current]);return}if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current);return}aud.play().catch(fail)}
-function advance(by){choose(order[(order.indexOf(current)+by+order.length)%order.length])}
+function toggle(){if(music.isCurrentVideo()){music.showVideo(songs[current]);return}if(!aud.paused){aud.pause();return}started=true;muteMini=false;if(aud.error){choose(current,true,music.audioOnly());return}aud.play().catch(fail)}
 for(let type of ['play','pause','volumechange','ended'])listen(aud,type,updateControls)
 for(let type of ['timeupdate','loadedmetadata','durationchange'])listen(aud,type,sync)
 listen(aud,'ended',()=>{aud.currentTime=0;started=false;checkMini()})
@@ -1119,7 +1117,7 @@ function credits(){
  <div class="links">${link('Kuala Lumpur · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('Genting · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('Singapore · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('Penang · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>Saved items stay in this browser on this device. No account is required.</p></div>`)
 }
 const actions={setguide:sets.guide,promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
- play:toggle,next:()=>advance(1),prev:()=>advance(-1),random:()=>{let others=order.filter(id=>id!==current);choose(others[Math.floor(Math.random()*others.length)])},mute:()=>aud.muted=!aud.muted,nowheart:()=>flipSave('s'+current),now:()=>songPage(current),
+ play:toggle,next:()=>music.advance(1),prev:()=>music.advance(-1),random:music.audioShuffle,mute:()=>aud.muted=!aud.muted,nowheart:()=>flipSave('s'+current),now:()=>songPage(current),
  hide:()=>{muteMini=true;aud.pause();checkMini()},sort:()=>{descending=!descending;$('[data-action=sort] span').textContent=descending?'Newest first':'Oldest first';timeline(true)},
  search:()=>modal('Search the archive',`<label class="search">${ic('search')}<input type="search" id="query" aria-label="Search term" placeholder="Search the archive" autocomplete="off"></label><div id="results"></div>`,()=>{$('#query').oninput=search;$('#query').focus();search()}),
  favorites:()=>modal('Saved','<div class="footnote">Saved in this browser</div><div id="favList"></div>',paintFaves),
@@ -1223,7 +1221,7 @@ paintQuote(prior?.quoteIndex||0);
 timeline();renderTour(prior?.activeCity||0,prior?.night||0);
 if(prior?.setOpen&&$('#tourSet details'))$('#tourSet details').open=true;
 if(prior){photoAt=prior.photoAt;paintTourPicture();$('#years').scrollLeft=prior.yscroll}
-renderMusic();choose(current,false);sky();scrollUpdate();
+renderMusic();choose(current,false,prior?.audioOnly);sky();scrollUpdate();
 
 listen(window,'scroll',scrollUpdate,{passive:true});listen(window,'resize',()=>{sky();sync();scrollUpdate()});
 
@@ -1239,7 +1237,7 @@ listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||/^song-\d+$/
 if(!prior)openDeepLink()
 
 return function stop(){
- const snapshot={setOpen:!!$('#tourSet details')?.open,current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
+ const snapshot={audioOnly:music.audioOnly(),setOpen:!!$('#tourSet details')?.open,current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
  controller.abort();heroVisible.disconnect();
  clearTimeout(rotationTimer);clearTimeout(autoToast);
  $('#toast')?.remove();
@@ -1409,7 +1407,11 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
  const isCurrentVideo=()=>isVideo(songs[current()]);
  const clean=()=>$('#songVideo')?.remove();
  listen(pop,'close',()=>{if(!pop.open)clean()});
- function deck(s){
+ // Keep next/previous in the preview pool until a track is explicitly selected.
+ const audioIds=filtered('audio');
+ let previewMode=false;
+ function deck(s,audioOnly){
+  previewMode=audioOnly;
   const isFilm=isVideo(s);
   $('#deck').classList.toggle('videoMode',isFilm);
   $('.progress .filmLabel').textContent=isFilm?label(s)+' · YouTube':'';
@@ -1431,10 +1433,15 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
    b.innerHTML=ic('yt')+(b.closest('.byline')?tr('观看','Watch'):'');
   })
  }
+ function advance(by){
+  const pool=previewMode?audioIds:order;
+  choose(pool[(pool.indexOf(current())+by+pool.length)%pool.length],true,previewMode);
+ }
  function audioShuffle(){
-  const ids=order.filter(id=>songs[id].src&&id!==current());
-  pop.close();
-  choose(ids[Math.floor(Math.random()*ids.length)])
+  const ids=audioIds.filter(id=>id!==current());
+  if(!ids.length)return;
+  if(pop.open)pop.close();
+  choose(ids[Math.floor(Math.random()*ids.length)],true,true);
  }
  function showVideo(s){
   const title=esc(s.title);
@@ -1506,5 +1513,5 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
   modal(tr('最近的大颖','Latest news'),`<div class="bulletin">${coming}${news.map(row).join('')}<button data-action="recentTimeline" class="simple">${tr('从最新一条读时光轴','Timeline · newest first')}${ic('down')}</button></div>`)
  }
  bulletin();
- return {shelf,historyFor,savedSong,descriptors,isVideo,isCurrentVideo,showVideo,draw,deck,queue,latest,songPage,label,service,audioShuffle};
+ return {shelf,historyFor,savedSong,descriptors,isVideo,isCurrentVideo,showVideo,draw,deck,queue,latest,songPage,label,service,advance,audioOnly:()=>previewMode,audioShuffle};
 }
