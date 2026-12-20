@@ -1,6 +1,6 @@
 # 听见大颖 · Listen to DIOR
 
-[打开歌迷站](https://xiaojingon.github.io/listen-to-dior/) · [English](https://xiaojingon.github.io/listen-to-dior/?lang=en) · [中英年表](https://xiaojingon.github.io/listen-to-dior/chronology.html)
+[打开歌迷站](https://listentodior.github.io/) · [English](https://listentodior.github.io/?lang=en) · [中英年表](https://listentodior.github.io/chronology.html)
 
 一个小太阳制作的非官方中英双语歌迷站，记录马来西亚创作歌手 DIOR 大颖的音乐、演出和故事。两个语言版本都保留歌曲原名。
 
