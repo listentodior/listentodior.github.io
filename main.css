@@ -691,7 +691,7 @@ html[lang=en]{--serif:Georgia,"Times New Roman",serif}
 }
 
 /* About and music */
-#about .storyDate[data-song],#about .storyDate[data-event="ea664bf6be"]{white-space:normal;text-align:inherit;padding:0}
+#about .storyDate[data-song],#about .storyDate[data-event="e2679cb67a"],#about .storyDate[data-event="ea664bf6be"]{white-space:normal;text-align:inherit;padding:0}
 .storyPicks [data-event="e0be0736ca"] img{object-position:50% 43%}
 .storyPicks [data-event="taiwantrip"] img{object-position:50% 32%}
 .storyPicks button:not(.storyFive) .ico{width:17px;height:17px;flex:none;margin-left:auto;margin-right:3px;color:var(--accent)}
@@ -707,8 +707,6 @@ html[lang=en]{--serif:Georgia,"Times New Roman",serif}
 .shelf-line{margin:0 0 13px;flex-wrap:nowrap}
 #shelfNote{color:var(--muted);font-size:.89rem;gap:7px 15px;flex-wrap:wrap}
 #shelfNote button{color:var(--accent);line-height:1.55;font-weight:500}
-#shelfNote .solo-filter{border:1px solid #ffb0d04f;border-radius:7px;padding:3px 9px}
-#shelfNote .solo-filter[aria-pressed=true]{color:var(--bg);background:var(--accent)}
 .view-group{gap:3px}
 #nextAlbums .ico,.view-group .ico{transform:rotate(180deg)}
 .view-group .ico{width:16px;height:16px}
