@@ -1,4 +1,39 @@
 'use strict';
+// One renderer for the tour card and timeline. Partial lists never inherit the reference order.
+function tourSetlists(en,esc,modal){
+ const t=(zh,english)=>en?english:zh;
+ const num=n=>String(n).padStart(2,'0');
+ const external=(url,name)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} <span aria-hidden="true">↗</span></a>`;
+ function row(title,index,mark='',url='',badge=''){
+  const clip=/youtube\.com|\/reel\/|\/videos\//.test(url);
+  return `<li><span class="set-num" aria-hidden="true">${index?num(index):'✦'}</span>
+   <div class="set-name">${title==='27' ? t('《27》','“27”') : esc(title)}${mark?`<small>${esc(mark)}</small>`:''}${badge?`<em>${badge}</em>`:''}</div>
+   ${url?external(url,clip?t('现场','Watch'):t('记录','Post')):''}</li>`;
+ }
+ function render(e){
+  const {guest,story,full,picks,marks,links,refs,basis,klNight}=e.concert;
+  const caption=klNight===1?t('只在首晚唱的四首歌','Four songs only on night one'):klNight===2?t('只在次晚唱的四首歌','Four songs only on night two'):t('当晚特别曲','Show highlights');
+  const selected=`<div class="set-guest">${guest?`${guest===t('没有正式嘉宾','No billed guest')?'':t('嘉宾','Guest lineup')} <strong>${esc(guest)}</strong>`:t('现场选曲','Live selections')}</div>
+   <ul class="set-picks">${picks.map(i=>row(e.setlist[i-1],full?i:0,marks[i],links[i])).join('')}</ul>`;
+  const button=klNight?t(`查看${klNight===1?'首':'次'}晚完整歌单`,`Full setlist · Night ${klNight}`):t('查看完整歌单','Full setlist');
+  const list=full?`<details class="set-full"><summary>${button} <b>${e.setlist.length} ${t('首','songs')}</b></summary>
+    <div class="set-inner"><p>${esc(basis)}</p><ol class="set-rows">${e.setlist.map((s,k)=>row(s,k+1,marks[k+1],links[k+1],picks.includes(k+1)?klNight?t('当晚限定','Night exclusive'):t('特别曲','Highlight'):'')).join('')}</ol></div></details>`:'';
+  const sources=`<div class="set-sources">${refs.map(r=>external(r.url,r.name)).join('')}</div>`;
+  const card=`<div class="set-kicker">${e.date.replaceAll('-','.')}　/　${klNight?'KL · DAY '+num(klNight):full?t('完整歌单','Full setlist'):t('仅收录已确认的特别曲','Confirmed highlights only')}</div>`;
+  return {caption,card,selected,story:`<p class="set-story">${esc(story)}</p>`,list,sources,
+    detail:`<div class="set-detail"><h4>${caption}</h4>${selected}${list}${sources}</div>`};
+ }
+ function guide(){
+  const songs=['Kampung Girl 普通人','你最近过得好吗？','如果那通电话有接通','爱自己更深','泪桥','最后一次','在加纳共和国离婚','过了几天','人的这一生','靠关系','大人的快乐','节约用爱','人醒着不过一万多天','LOUISE','Proud of Myself','我要发疯','阿呆','给我的 CRUSH','花期不同','Kampung Girl 普通人','有天会再相见'];
+  const notes={6:t('本轮唱至香港第二晚','Last sung on Hong Kong night two'),10:t('部分场次','Selected shows'),18:t('部分场次','Selected shows'),20:t('安可','Encore')};
+  const parts=[[t('开场','Opening'),0,3],[t('前段','First set'),3,8],[t('中段','Middle set'),8,13],[t('后段','Final set'),13,17],[t('安可与尾段','Encore and closing songs'),17,21]];
+  modal(t('巡演常用歌单','Tour staples'),`<div class="set-guide"><p>${t('这份参考曲序来自云顶、美里、新加坡、台北两晚和槟城的歌迷记录与演后报道。各站会穿插限定曲和嘉宾表演，吉隆坡周年场另有编排。','This guide draws on fan notes and reports from Genting, Miri, Singapore, both Taipei nights and Penang. Special songs and guest appearances varied. The Kuala Lumpur anniversary shows had a different running order.')}</p>
+   ${parts.map(([label,start,end])=>`<h3>${label}</h3><ol class="set-rows" start="${start+1}">${songs.slice(start,end).map((song,i)=>row(song,start+i+1,notes[start+i+1])).join('')}</ol>`).join('')}</div>`);
+ }
+ return {render,guide};
+}
+
+
 function runChinese({events,songs,instagramIndex,videos},prior){
  const controller=new AbortController()
  const listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:controller.signal})
@@ -164,7 +199,7 @@ function renderMusic(){
  updateControls()
 }
 const tour=[['云顶','云星剧场','2025-12-13'],['美里','美里室内体育馆','2026-03-14'],['新加坡','The Star Theatre','2026-03-28'],['台北','Zepp New Taipei','2026-04-16','2026-04-17'],['巴厘岛','Lotus Pond, GWK','2026-06-06'],['槟城','Setia SPICE Arena','2026-06-27'],['悉尼','Roundhouse','2026-08-25'],['墨尔本','Forum Melbourne','2026-08-27'],['伦敦','Clapham Grand','2026-09-02'],['香港','麦花臣场馆','2026-10-03','2026-10-04'],['吉隆坡','Unifi Arena','2026-12-12','2026-12-13']];
-const tourImages=['gent69','show211_09','sp24','show179_04','show149_05','pcyp58','show93_02','show88_06','show84_01','show66_03','kl6']
+const tourImages=['gent69','show211_09','sp24','show179_04','show149_05','pcyp58','show93_02','show88_06','show84_01','show66_03','kl5']
 let activeCity=0,night=0,photoAt=0
 function paintTourPicture(){
  const [,venue,...dates]=tour[activeCity],e=onDate(dates[night])
@@ -174,15 +209,17 @@ function paintTourPicture(){
  const focus=$('#thumbs [aria-pressed=true]')
  if(focus){let strip=$('#thumbs');strip.scrollLeft=focus.offsetLeft-(strip.clientWidth-focus.offsetWidth)/2}
 }
+const sets=tourSetlists(false,esc,modal);
 function renderTour(i,n=0){
  activeCity=i;night=n
  let [city,venue,...dates]=tour[i],e=onDate(dates[n]),ps=e.photos
- photoAt=n?Math.max(0,ps.findIndex(p=>p.key===(i===10?'pckl4':i===3?'show179_06':'show65_03'))):Math.max(0,ps.findIndex(p=>p.key===tourImages[i]))
+ photoAt=n?Math.max(0,ps.findIndex(p=>p.key===(i===10?'pckl4':i===3?'show179_06':'vucORFtd7KsU'))):Math.max(0,ps.findIndex(p=>p.key===tourImages[i]))
  $('#cities').innerHTML=tour.map(([c],j)=>`<button data-city="${j}" aria-pressed="${j===i}">${c}</button>`).join('')
  $('#nights').innerHTML=`<span>${city} · ${venue}</span><div>${dates.map((d,k)=>dates.length===1?`<time>${date(d)}</time>`:`<button data-city="${i}" data-night="${k}" aria-pressed="${n===k}">${date(d)} · 第${k?'二':'一'}晚</button>`).join('')}</div>`
  let video=e.clips.find(v=>!v.name.includes('MV')&&!v.post)
- let songsHere=e.setlist.length?`<div class="onSet"><small>现场选曲</small><div>${e.setlist.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`:''
- $('#pass').innerHTML=`<div class="showHead"><h3>${esc(e.title)}</h3>${fav(e.id)}</div><p>${esc(e.body)}</p><p>${esc(e.onStage)}</p>${songsHere}
+ const set=sets.render(e)
+ $('#tourSet').innerHTML=set.list+set.sources
+ $('#pass').innerHTML=`${set.card}<div class="showHead"><h3>${set.caption}</h3>${fav(e.id)}</div>${set.selected}${set.story}
  <div class="moreLive"><button class="simple" data-event="${e.id}">${ic('more')}完整故事与影像</button>${video?link(video.url.includes('instagram.com')?'看相关短片':'看演出片段',video.url,video.url.includes('instagram.com')?'ig':'yt'):link('读大颖的巡演手记','https://www.instagram.com/p/DgferdrGoEx/','ig')}</div>`
  paintTourPicture()
 }
@@ -237,7 +274,7 @@ function detail(id,moment=false){
  modal(moment?'高光时刻':'时光轴 · '+e.kind,`<div class="reading articleFull ${e.feature||e.id==='popup'?'shStory':''}">
  <div class="sectionTop"><span class="date">${date(e.date)}${e.storyPart?'　·　创作日记 0'+e.storyPart:''}</span>${fav(id)}</div>
  <h3>${esc(e.title)}</h3><p>${esc(e.body)}</p>${id==='airport'?films:''}${pictures}
- ${e.onStage?`<p>${esc(e.onStage)}</p>`:''}<p>${esc(e.more).replaceAll('\n\n','</p><p>')}</p>${e.setlist?.length?`<p class="setSummary">现场选曲　${e.setlist.map(esc).join(' · ')}</p>`:''}${e.note?`<small class="basis">${esc(e.note)}</small>`:''}
+ ${e.onStage?`<p>${esc(e.onStage)}</p>`:''}<p>${esc(e.more).replaceAll('\n\n','</p><p>')}</p>${e.concert?sets.render(e).detail:e.setlist?.length?`<p class="setSummary">现场选曲　${e.setlist.map(esc).join(' · ')}</p>`:''}${e.note?`<small class="basis">${esc(e.note)}</small>`:''}
  ${teamPath(id)}${personalPath(id)}${id==='airport'?'':films}${e.feature?`<button class="toSH" data-action="shanghai">回看上海时装周手记 ${ic('more')}</button>`:''}${e.song!=null?songRow(e.song):''}${(e.also||[]).map(songRow).join('')}
  ${credits.length?`<div class="credits">${credits.map(a=>link(a.name,a.url,a.url.includes('instagram.com')?'ig':a.url.includes('youtube.com')?'yt':'link')).join('')}</div>`:''}
  ${moment?momentControls(id):next||other?`<div class="moreStory"><small>${next?'沿着故事读下去':'下一条记录'}</small>${smallEvent(next||other)}</div>`:''}
@@ -416,7 +453,7 @@ function feedIG(initialQuery=''){
 const albums=[
  ['时尚写真','bx2i6 bella62 tiffany m_amb1 m_cm1 bella65 bella69 m_cm5 bella63 lsa m_amb3 m_cm4 bella66 m_cm2 bella64 m_amb4 bella67 m_cm3 bella68 m_cm6 bx2i7 m_amb lsa4 lsa5 lsa6 lsa7'],
  ['巡演现场','gent61 show211_09 show211_07 show211_02 show179_04 show179_03 show179_01 show179_02 show179_06 show149_05 show149_01 show149_03 show149_02 show149_07 show149_10 show149_11 show93_02 show93_03 show93_01 show93_04 show93_05 show93_07 show88_06 show88_09 show88_01 show88_04 show88_05 show88_08 show84_01 show84_07 show84_02 show84_03 show84_06 show84_08 show66_01 show66_02 show66_03 show66_04 show66_05 show66_06 gent56 gent69 gent60 gent64 gent66 gent71 x143a6 ig143 sp24 sp30 p146_0a3 sp27 tourpic2 tourpic3 tourpic0 tourpic1 tourpic5 pn23 kl6 kl4 kl5 igFirstKL igKL x180a8 klwings p181_1a1 gent58 gent63 gent65 igGenting gent62 gent70 x143a7 x143a8 sp26 sp28 sp31 sp29 pn25 pn24 kl3'],
- ['日常与舞台','lostfive ixCLwWNyAHqwg sh7x1 show144_03 show144_01 show144_04 show144_08 show65_03 show65_07 show65_08 show414_01 show863_01 show948_01 DP1Po_YEpj0embed DP1Po_YEpj0_3 DegVwUhmplq DPwQvJyEide_3 DPwQvJyEide_5 DPwQvJyEide_6 DPwQvJyEide_4 DPwQvJyEide_7 show684_02 show684_01 show684_03 show684_04 igCr0SV0UPAzF thailand8 thailand10 igCsiaiJ1vyVY igCx5lWO1vEub DQzL5JNEgTG sh7x2 pavilionlook starhill5 starhill2 starhill3 m_stage flowerlive p47_0a9 p47_0a10 p2_2a5 p89_0a3 x105a46 p98_0a7 bx5i38 bx5i39 london p171_1a3 p174_1a2 profile22 profile7 profile12 profile19 profile26 profile34 d10096 musicbolehIG goodymaxres2'],
+ ['日常与舞台','lostfive ixCLwWNyAHqwg sh7x1 show144_03 show144_01 show144_04 show144_08 show65_08 gala260 gala261 gala262 show414_01 show863_01 show948_01 DP1Po_YEpj0embed DP1Po_YEpj0_3 DegVwUhmplq DPwQvJyEide_3 DPwQvJyEide_5 DPwQvJyEide_6 DPwQvJyEide_4 DPwQvJyEide_7 show684_02 show684_01 show684_03 show684_04 igCr0SV0UPAzF thailand8 thailand10 igCsiaiJ1vyVY igCx5lWO1vEub DQzL5JNEgTG sh7x2 pavilionlook starhill5 starhill2 starhill3 m_stage flowerlive p47_0a9 p47_0a10 p2_2a5 p89_0a3 x105a46 p98_0a7 bx5i38 bx5i39 london p171_1a3 p174_1a2 profile22 profile7 profile12 profile19 profile26 profile34 d10096 musicbolehIG goodymaxres2'],
  ['上海时装周','sh2x9 sh3x6 sh5x3 sh6x6 sh2x5 sh3x1 sh5x8 sh6x8 sh2x8 sh3x8 sh2x13 sh5x6 sh3x12 sh5x11 sh2x10 sh3x2 sh5x1 airport48 airport139 airport148 airport30 sh2x1 sh2x2 sh2x3 sh2x4 sh2x6 sh2x7 sh2x11 sh2x15 sh2x17 sh3x3 sh3x5 sh3x7 sh3x10 sh3x11 sh3x13 sh3x14 sh3x15 sh5x5 sh5x9 sh5x12 sh5x13'],
  ['主办方供图','pcmiri3 pcmiri4 pcmiri5 pcmiri6 pcmiri7 pcmiri8 pcyp57 pcyp58 pcyp59 pcyp60 pcyp62 pcyp63 pcyp64 pcyp65 pcyk63 pcyk65 pcyk66 pcyk68 pcyk69 pcyk62 pckl4 pcgtn3x2']
 ]
@@ -464,19 +501,19 @@ function search(){
  let posts=q?instagramIndex.filter(p=>!p.id&&norm([p.name,p.d,p.excerpt,p.tags,p.co].join(' ')).includes(q)).length:0;
  let lines=q?quotes.filter(s=>norm(s.words+s.credit+(quoteSynonyms[s.id]||"")).includes(q)):[];
  let lead=q&&norm('上海时装周 上海接机 上海fashion week Shanghai Fashion Week').includes(q);
- let evs=q?events.filter(e=>norm([e.title,e.body,e.more,e.onStage,e.setlist,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' ')).includes(q)):[];
+ let evs=q?events.filter(e=>norm([e.title,e.body,e.more,e.onStage,e.setlist,e.concert?.guest,e.concert?.story,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' ')).includes(q)):[];
  let ids=q?order.filter(id=>norm([songs[id].title,songs[id].original,songs[id].artist,songs[id].alias||'',songs[id].date].join(' ')).includes(q)):order.slice(0,5);
  $('#results').innerHTML=`<div class="footnote">${q?ids.length+' 首歌曲 · '+evs.length+' 条记录 · '+lines.length+' 条语录'+(lead?' · 1 个专题':''):'从这几首歌开始'}</div>`+(posts?`<button class="result" data-findposts="${esc($('#query').value)}"><span>${ic('ig')} Instagram 手记<small>还有 ${posts} 篇相关帖文</small></span></button>`:'')+(lead?`<button class="result"  data-action="shanghai"><span>上海时装周与歌迷接机<small>专题 · 10 月 7 日至 15 日</small></span></button>`:'')+lines.map(quoteRow).join('')+ids.map(songRow).join('')+evs.map(smallEvent).join('')+(posts||lead||lines.length+ids.length+evs.length?'':'<div class="empty">没有匹配的记录，试试歌名、年份或城市。</div>');updateControls()
 }
 function credits(){
  modal('关于这份档案',`<div class="reading"><h3>听见大颖</h3><div class="archiveMaker">网站制作 <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>非官方歌迷站，整理至 2026 年 12 月 20 日。本站收录 ${events.length} 条公开记录、${order.length} 个歌曲版本和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
+ <p>非官方歌迷站，整理至 2026 年 12 月 21 日。本站收录 ${events.length} 条公开记录、${order.length} 个歌曲版本和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
  <p>约 2012 年来自她的回忆。加入频道、上传影像和正式发歌分别记载。没有具体日期的事情只写到年或月。采访、回忆和预告按页面提示阅读，平台之间可能存在时区差异。未公开、已删除或未能核实的发帖可能没有收录。</p>
  <div class="links">${link('大颖本人频道','https://www.youtube.com/@Diorlying/about') }${link('NUYOU 专访','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('《访问》人物特写','https://theinterview.asia/topic/217837/')}</div>
  <h3>音乐与影像</h3><p>试听和唱片封面由 Apple Music 或 Spotify 提供。现场、翻唱和合作也可通过 YouTube 观看，歌迷录像单独标记。试听需要网络，曲目可用性因地区而异。巡演照片按场次或城市标注，个别城市配有演出海报。主办方供图选自明确署名的媒体图集。歌手、工作室与 CK Star 发布的原片可以在各场详情中打开。Instagram 手记收录了主页上的 1,325 篇个人账号帖文、18 篇合作帖，以及一篇由当年报道保留入口的合唱。核对时主页显示 1,344 篇，逐项取到的不同链接为 1,343 条。另收的合唱是否对应差额，尚无法确认。部分原帖只能查看链接，配图、视频与正文仍可能有遗漏。点击详情内的照片可放大并查看出处。早期经历如无当年录像，会标明回顾时间，或配上相关作品和活动海报。视频封面连接到发布者的原片，个别平台可能需要登录。吉隆坡演唱会首夜组图由 CK Star Entertainment 提供。作品与影像版权归原权利人。</p>
  <div class="links">${link('吉隆坡 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('云顶 · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('新加坡 · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('槟城 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>收藏只存于当前浏览器和设备。全站无需注册。</p></div>`)
 }
-const actions={promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
+const actions={setguide:sets.guide,promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
  play:toggle,next:()=>advance(1),prev:()=>advance(-1),random:()=>{let others=order.filter(id=>id!==current);choose(others[Math.floor(Math.random()*others.length)])},mute:()=>aud.muted=!aud.muted,nowheart:()=>flipSave('s'+current),now:()=>songPage(current),
  hide:()=>{muteMini=true;aud.pause();checkMini()},sort:()=>{descending=!descending;$('[data-action=sort] span').textContent=descending?'从晚到早':'从早到晚';timeline(true)},
  search:()=>modal('搜索档案',`<label class="search">${ic('search')}<input type="search" id="query" aria-label="输入搜索词" placeholder="搜索歌名、语录、品牌、城市或日期" autocomplete="off"></label><div id="results"></div>`,()=>{$('#query').oninput=search;$('#query').focus();search()}),
@@ -506,7 +543,13 @@ listen(document,'click',ev=>{
  if(d.track!=null){let n=Number(d.track);n===current?toggle():choose(n)}
  if(d.year!=null){timelineYear=d.year;timeline(true);$('#years [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}
  if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0;$('#vibes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
- if(d.city!=null)renderTour(+d.city,+(d.night||0));
+ if(d.city!=null){
+  renderTour(+d.city,+(d.night||0));
+  const current=$('#cities [aria-pressed=true]');
+  const strip=$('#cities');
+  if(strip.scrollWidth>strip.clientWidth)strip.scrollLeft=current.offsetLeft-strip.firstElementChild.offsetLeft-(strip.clientWidth-current.offsetWidth)/2;
+  (d.night!=null?$('#nights [aria-pressed=true]'):current)?.focus({preventScroll:true});
+ }
  if(d.tourpic!=null){photoAt=+d.tourpic;paintTourPicture();$('#thumbs [aria-pressed=true]').focus({preventScroll:true})}
  if(d.group!=null)albumPage(+d.group,true)
  if(d.turn)paintQuote(quoteIndex+ +d.turn)
@@ -574,6 +617,7 @@ if(prior){
 }
 paintQuote(prior?.quoteIndex||0);
 timeline();renderTour(prior?.activeCity||0,prior?.night||0);
+if(prior?.setOpen&&$('#tourSet details'))$('#tourSet details').open=true;
 if(prior){photoAt=prior.photoAt;paintTourPicture();$('#years').scrollLeft=prior.yscroll}
 renderMusic();choose(current,false);sky();scrollUpdate();
 
@@ -591,7 +635,7 @@ listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||/^song-\d+$/
 if(!prior)openDeepLink()
 
 return function stop(){
- const snapshot={current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
+ const snapshot={setOpen:!!$('#tourSet details')?.open,current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
  controller.abort();heroVisible.disconnect();
  clearTimeout(rotationTimer);clearTimeout(autoToast);
  $('#toast')?.remove();
@@ -764,7 +808,7 @@ function renderMusic(){
  updateControls()
 }
 const tour=[['Genting','Arena of Stars','2025-12-13'],['Miri','Miri Indoor Stadium','2026-03-14'],['Singapore','The Star Theatre','2026-03-28'],['Taipei','Zepp New Taipei','2026-04-16','2026-04-17'],['Bali','Lotus Pond, GWK','2026-06-06'],['Penang','Setia SPICE Arena','2026-06-27'],['Sydney','Roundhouse','2026-08-25'],['Melbourne','Forum Melbourne','2026-08-27'],['London','Clapham Grand','2026-09-02'],['Hong Kong','MacPherson Stadium','2026-10-03','2026-10-04'],['Kuala Lumpur','Unifi Arena','2026-12-12','2026-12-13']];
-const tourImages=['gent69','show211_09','sp24','show179_04','show149_05','pcyp58','show93_02','show88_06','show84_01','show66_03','kl6']
+const tourImages=['gent69','show211_09','sp24','show179_04','show149_05','pcyp58','show93_02','show88_06','show84_01','show66_03','kl5']
 let activeCity=0,night=0,photoAt=0
 function paintTourPicture(){
  const [,venue,...dates]=tour[activeCity],e=onDate(dates[night])
@@ -774,15 +818,17 @@ function paintTourPicture(){
  const focus=$('#thumbs [aria-pressed=true]')
  if(focus){let strip=$('#thumbs');strip.scrollLeft=focus.offsetLeft-(strip.clientWidth-focus.offsetWidth)/2}
 }
+const sets=tourSetlists(true,esc,modal);
 function renderTour(i,n=0){
  activeCity=i;night=n
  let [city,venue,...dates]=tour[i],e=onDate(dates[n]),ps=e.photos
- photoAt=n?Math.max(0,ps.findIndex(p=>p.key===(i===10?'pckl4':i===3?'show179_06':'show65_03'))):Math.max(0,ps.findIndex(p=>p.key===tourImages[i]))
+ photoAt=n?Math.max(0,ps.findIndex(p=>p.key===(i===10?'pckl4':i===3?'show179_06':'vucORFtd7KsU'))):Math.max(0,ps.findIndex(p=>p.key===tourImages[i]))
  $('#cities').innerHTML=tour.map(([c],j)=>`<button data-city="${j}" aria-pressed="${j===i}">${c}</button>`).join('')
  $('#nights').innerHTML=`<span>${city} · ${venue}</span><div>${dates.map((d,k)=>dates.length===1?`<time>${date(d)}</time>`:`<button data-city="${i}" data-night="${k}" aria-pressed="${n===k}">${date(d)} · Night ${k?2:1}</button>`).join('')}</div>`
  let video=e.clips.find(v=>!v.name.includes('MV')&&!v.post)
- let songsHere=e.setlist.length?`<div class="onSet"><small>Selected songs</small><div>${e.setlist.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`:''
- $('#pass').innerHTML=`<div class="showHead"><h3>${esc(e.title)}</h3>${fav(e.id)}</div><p>${esc(e.summary)} ${esc(e.body)}</p><p>${esc(e.onStage)}</p>${songsHere}
+ const set=sets.render(e)
+ $('#tourSet').innerHTML=set.list+set.sources
+ $('#pass').innerHTML=`${set.card}<div class="showHead"><h3>${set.caption}</h3>${fav(e.id)}</div>${set.selected}${set.story}
  <div class="moreLive"><button class="simple" data-event="${e.id}">${ic('more')}Story and photos</button>${video?link(video.url.includes('instagram.com')?'Watch the clip':'Watch live',video.url,video.url.includes('instagram.com')?'ig':'yt'):link('Tour journal','https://www.instagram.com/p/DgferdrGoEx/','ig')}</div>`
  paintTourPicture()
 }
@@ -837,7 +883,7 @@ function detail(id,moment=false){
  modal(moment?'Highlights':'Timeline · '+e.kind,`<div class="reading articleFull ${e.feature||e.id==='popup'?'shStory':''}">
  <div class="sectionTop"><span class="date">${date(e.date)}${e.storyPart?' · Songwriting diary 0'+e.storyPart:''}</span>${fav(id)}</div>
  <h3>${esc(e.title)}</h3><p>${esc(e.summary)} ${esc(e.body)}</p>${id==='airport'?films:''}${pictures}
- ${e.onStage?`<p>${esc(e.onStage)}</p>`:''}<p>${esc(e.more).replaceAll('\n\n','</p><p>')}</p>${e.setlist?.length?`<p class="setSummary">Selected songs ${e.setlist.map(esc).join(' · ')}</p>`:''}${e.note?`<small class="basis">${esc(e.note)}</small>`:''}
+ ${e.onStage?`<p>${esc(e.onStage)}</p>`:''}<p>${esc(e.more).replaceAll('\n\n','</p><p>')}</p>${e.concert?sets.render(e).detail:e.setlist?.length?`<p class="setSummary">Selected songs ${e.setlist.map(esc).join(' · ')}</p>`:''}${e.note?`<small class="basis">${esc(e.note)}</small>`:''}
  ${teamPath(id)}${personalPath(id)}${id==='airport'?'':films}${e.feature?`<button class="toSH" data-action="shanghai">Shanghai Fashion Week journal ${ic('more')}</button>`:''}${e.song!=null?songRow(e.song):''}${(e.also||[]).map(songRow).join('')}
  ${credits.length?`<div class="credits">${credits.map(a=>link(a.name,a.url,a.url.includes('instagram.com')?'ig':a.url.includes('youtube.com')?'yt':'link')).join('')}</div>`:''}
  ${moment?momentControls(id):next||other?`<div class="moreStory"><small>${next?'Continue the story':'Next event'}</small>${smallEvent(next||other)}</div>`:''}
@@ -1016,7 +1062,7 @@ function feedIG(initialQuery=''){
 const albums=[
  ['Fashion','bx2i6 bella62 tiffany m_amb1 m_cm1 bella65 bella69 m_cm5 bella63 lsa m_amb3 m_cm4 bella66 m_cm2 bella64 m_amb4 bella67 m_cm3 bella68 m_cm6 bx2i7 m_amb lsa4 lsa5 lsa6 lsa7'],
  ['On tour','gent61 show211_09 show211_07 show211_02 show179_04 show179_03 show179_01 show179_02 show179_06 show149_05 show149_01 show149_03 show149_02 show149_07 show149_10 show149_11 show93_02 show93_03 show93_01 show93_04 show93_05 show93_07 show88_06 show88_09 show88_01 show88_04 show88_05 show88_08 show84_01 show84_07 show84_02 show84_03 show84_06 show84_08 show66_01 show66_02 show66_03 show66_04 show66_05 show66_06 gent56 gent69 gent60 gent64 gent66 gent71 x143a6 ig143 sp24 sp30 p146_0a3 sp27 tourpic2 tourpic3 tourpic0 tourpic1 tourpic5 pn23 kl6 kl4 kl5 igFirstKL igKL x180a8 klwings p181_1a1 gent58 gent63 gent65 igGenting gent62 gent70 x143a7 x143a8 sp26 sp28 sp31 sp29 pn25 pn24 kl3'],
- ['Life & stage','lostfive ixCLwWNyAHqwg sh7x1 show144_03 show144_01 show144_04 show144_08 show65_03 show65_07 show65_08 show414_01 show863_01 show948_01 DP1Po_YEpj0embed DP1Po_YEpj0_3 DegVwUhmplq DPwQvJyEide_3 DPwQvJyEide_5 DPwQvJyEide_6 DPwQvJyEide_4 DPwQvJyEide_7 show684_02 show684_01 show684_03 show684_04 igCr0SV0UPAzF thailand8 thailand10 igCsiaiJ1vyVY igCx5lWO1vEub DQzL5JNEgTG sh7x2 pavilionlook starhill5 starhill2 starhill3 m_stage flowerlive p47_0a9 p47_0a10 p2_2a5 p89_0a3 x105a46 p98_0a7 bx5i38 bx5i39 london p171_1a3 p174_1a2 profile22 profile7 profile12 profile19 profile26 profile34 d10096 musicbolehIG goodymaxres2'],
+ ['Life & stage','lostfive ixCLwWNyAHqwg sh7x1 show144_03 show144_01 show144_04 show144_08 show65_08 gala260 gala261 gala262 show414_01 show863_01 show948_01 DP1Po_YEpj0embed DP1Po_YEpj0_3 DegVwUhmplq DPwQvJyEide_3 DPwQvJyEide_5 DPwQvJyEide_6 DPwQvJyEide_4 DPwQvJyEide_7 show684_02 show684_01 show684_03 show684_04 igCr0SV0UPAzF thailand8 thailand10 igCsiaiJ1vyVY igCx5lWO1vEub DQzL5JNEgTG sh7x2 pavilionlook starhill5 starhill2 starhill3 m_stage flowerlive p47_0a9 p47_0a10 p2_2a5 p89_0a3 x105a46 p98_0a7 bx5i38 bx5i39 london p171_1a3 p174_1a2 profile22 profile7 profile12 profile19 profile26 profile34 d10096 musicbolehIG goodymaxres2'],
  ['Shanghai Fashion Week','sh2x9 sh3x6 sh5x3 sh6x6 sh2x5 sh3x1 sh5x8 sh6x8 sh2x8 sh3x8 sh2x13 sh5x6 sh3x12 sh5x11 sh2x10 sh3x2 sh5x1 airport48 airport139 airport148 airport30 sh2x1 sh2x2 sh2x3 sh2x4 sh2x6 sh2x7 sh2x11 sh2x15 sh2x17 sh3x3 sh3x5 sh3x7 sh3x10 sh3x11 sh3x13 sh3x14 sh3x15 sh5x5 sh5x9 sh5x12 sh5x13'],
  ['Tour photos','pcmiri3 pcmiri4 pcmiri5 pcmiri6 pcmiri7 pcmiri8 pcyp57 pcyp58 pcyp59 pcyp60 pcyp62 pcyp63 pcyp64 pcyp65 pcyk63 pcyk65 pcyk66 pcyk68 pcyk69 pcyk62 pckl4 pcgtn3x2']
 ]
@@ -1071,19 +1117,19 @@ function search(){
  let posts=q?instagramIndex.filter(p=>!p.id&&norm(withTitles([p.name,p.d,p.excerpt,p.tags,p.co].join(' '))).includes(q)).length:0;
  let lines=q?quotes.filter(s=>norm(withTitles(s.words+s.credit+(quoteSynonyms[s.id]||""))).includes(q)):[];
  let lead=q&&norm('Shanghai airport Shanghai Fashion Week').includes(q);
- let evs=q?events.filter(e=>norm(withTitles([e.title,e.body,e.more,e.onStage,e.setlist,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' '))).includes(q)):[];
+ let evs=q?events.filter(e=>norm(withTitles([e.title,e.body,e.more,e.onStage,e.setlist,e.concert?.guest,e.concert?.story,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' '))).includes(q)):[];
  let ids=q?order.filter(id=>norm(withTitles([songs[id].title,songs[id].original,songs[id].artist,songs[id].alias||'',songs[id].date].join(' '))).includes(q)):order.slice(0,5);
  $('#results').innerHTML=`<div class="footnote">${q?ids.length+(ids.length===1?' song · ':' songs · ')+evs.length+(evs.length===1?' event · ':' events · ')+lines.length+(lines.length===1?' quote':' quotes')+(lead?' · 1 feature':''):'Start with these songs'}</div>`+(posts?`<button class="result" data-findposts="${esc($('#query').value)}"><span>${ic('ig')} Instagram journal<small>${posts} related ${posts===1?'post':'posts'}</small></span></button>`:'')+(lead?`<button class="result"  data-action="shanghai"><span>Shanghai Fashion Week and the airport welcome<small>Feature · 7–15 October</small></span></button>`:'')+lines.map(quoteRow).join('')+ids.map(songRow).join('')+evs.map(smallEvent).join('')+(posts||lead||lines.length+ids.length+evs.length?'':'<div class="empty">No matches. Try a song title, year or city.</div>');updateControls()
 }
 function credits(){
  modal('About the archive',`<div class="reading"><h3>Listen to DIOR</h3><div class="archiveMaker">Site by <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>An unofficial fan site updated on 20 December 2026. Explore ${events.length} events, ${order.length} song versions and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
+ <p>An unofficial fan site updated on 21 December 2026. Explore ${events.length} events, ${order.length} song versions and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
  <p>Early dates such as 2012 are estimates based on DIOR’s recollections. Channel registrations, uploads and releases have separate entries. Approximate dates are shown by year or month. Announcements, interviews and later accounts are labelled. Time zones can affect dates. Private, deleted or unverified posts may be absent.</p>
  <div class="links">${link('DIOR’s channel','https://www.youtube.com/@Diorlying/about') }${link('NUYOU interview','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('The Interview profile','https://theinterview.asia/topic/217837/')}</div>
  <h3>Music and images</h3><p>Apple Music and Spotify provide artwork and previews. YouTube performances, including fan recordings, are labelled separately. Previews require an internet connection and vary by region. Song titles match the Chinese edition. Quotes are translated into English. Tour images are grouped by show or city, with posters for some stops. Promoter images come from credited press galleries. Open a show for clips from DIOR, her studio and CK Star. The Instagram journal contains 1,325 personal posts, 18 collaborations and one duet found in a news report. The profile showed 1,344 posts but only 1,343 distinct links could be checked there. It is unclear whether the duet explains the difference. Some entries have only a link. Photos, video and text may be incomplete. Tap an image for its credit. Early events may use later interviews or related artwork. Videos open at their original source and may require sign-in. CK Star Entertainment supplied the opening-night photos from Kuala Lumpur. All works and images belong to their respective rights holders.</p>
  <div class="links">${link('Kuala Lumpur · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('Genting · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('Singapore · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('Penang · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>Saved items stay in this browser on this device. No account is required.</p></div>`)
 }
-const actions={promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
+const actions={setguide:sets.guide,promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
  play:toggle,next:()=>advance(1),prev:()=>advance(-1),random:()=>{let others=order.filter(id=>id!==current);choose(others[Math.floor(Math.random()*others.length)])},mute:()=>aud.muted=!aud.muted,nowheart:()=>flipSave('s'+current),now:()=>songPage(current),
  hide:()=>{muteMini=true;aud.pause();checkMini()},sort:()=>{descending=!descending;$('[data-action=sort] span').textContent=descending?'Newest first':'Oldest first';timeline(true)},
  search:()=>modal('Search the archive',`<label class="search">${ic('search')}<input type="search" id="query" aria-label="Search term" placeholder="Search the archive" autocomplete="off"></label><div id="results"></div>`,()=>{$('#query').oninput=search;$('#query').focus();search()}),
@@ -1113,7 +1159,13 @@ listen(document,'click',ev=>{
  if(d.track!=null){let n=Number(d.track);n===current?toggle():choose(n)}
  if(d.year!=null){timelineYear=d.year;timeline(true);$('#years [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'})}
  if(d.mood!=null){renderMusic(tab=Number(d.mood));$('#albums').scrollLeft=0;$('#vibes [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
- if(d.city!=null)renderTour(+d.city,+(d.night||0));
+ if(d.city!=null){
+  renderTour(+d.city,+(d.night||0));
+  const current=$('#cities [aria-pressed=true]');
+  const strip=$('#cities');
+  if(strip.scrollWidth>strip.clientWidth)strip.scrollLeft=current.offsetLeft-strip.firstElementChild.offsetLeft-(strip.clientWidth-current.offsetWidth)/2;
+  (d.night!=null?$('#nights [aria-pressed=true]'):current)?.focus({preventScroll:true});
+ }
  if(d.tourpic!=null){photoAt=+d.tourpic;paintTourPicture();$('#thumbs [aria-pressed=true]').focus({preventScroll:true})}
  if(d.group!=null)albumPage(+d.group,true)
  if(d.turn)paintQuote(quoteIndex+ +d.turn)
@@ -1181,6 +1233,7 @@ if(prior){
 }
 paintQuote(prior?.quoteIndex||0);
 timeline();renderTour(prior?.activeCity||0,prior?.night||0);
+if(prior?.setOpen&&$('#tourSet details'))$('#tourSet details').open=true;
 if(prior){photoAt=prior.photoAt;paintTourPicture();$('#years').scrollLeft=prior.yscroll}
 renderMusic();choose(current,false);sky();scrollUpdate();
 
@@ -1198,7 +1251,7 @@ listen(pop,'close',()=>{let ref=location.hash.slice(1);if(eBy(ref)||/^song-\d+$/
 if(!prior)openDeepLink()
 
 return function stop(){
- const snapshot={current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
+ const snapshot={setOpen:!!$('#tourSet details')?.open,current,muteMini,started,tab,timelineYear,timelinePage,kind:$('#kind').selectedIndex,descending,quoteIndex,saved,activeCity,night,photoAt,expanded:!historyBody.hidden,yscroll:$('#years').scrollLeft,slideAt,rotatePhotos};
  controller.abort();heroVisible.disconnect();
  clearTimeout(rotationTimer);clearTimeout(autoToast);
  $('#toast')?.remove();
