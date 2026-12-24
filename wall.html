@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0e19">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-DgBvQk5mJZKzQZQRYF4y2iLVmjzEo9BTmDE8pgK6WY4=' 'sha256-0kYePx8Q2VXuDgOCD4V4rA24/7YawJ1tPrbI+8qbPoY=' 'sha256-fDeWR0GcNqUcR+rHiZ2NISnST1yVzkxgjm0CtpHuusM=' 'sha256-i3x4JAbCVVWDaX9uvH9I7GB+SJ/xsTlJxnYnceegsUM='; font-src data:; img-src data: blob: https://sgkmcgadyhbfiqhohqhj.supabase.co; connect-src https://sgkmcgadyhbfiqhohqhj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-DgBvQk5mJZKzQZQRYF4y2iLVmjzEo9BTmDE8pgK6WY4=' 'sha256-0kYePx8Q2VXuDgOCD4V4rA24/7YawJ1tPrbI+8qbPoY=' 'sha256-fDeWR0GcNqUcR+rHiZ2NISnST1yVzkxgjm0CtpHuusM=' 'sha256-UiSoio+WkbVFLCzUnSa7lYLSimk3nbnyrVX+LX6O/SU='; font-src data:; img-src data: blob: https://sgkmcgadyhbfiqhohqhj.supabase.co; connect-src https://sgkmcgadyhbfiqhohqhj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>小太阳的留言墙 · 听见大颖</title>
 <style>@font-face{font-family:Signature;src:url(data:font/ttf;base64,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)}
@@ -92,12 +92,15 @@ h1 .heart{color:#ff9bc4;left:auto;right:-.99em;top:.16em;width:.83em;transform:r
 .tape{width:43%;height:10.5%;top:-4%;opacity:.92;background-color:#ead6ac;transform:translateX(-50%) rotate(-6deg);clip-path:polygon(0 0,100% 0,98% 14%,100% 24%,97% 38%,100% 55%,97% 73%,99% 85%,98% 100%,0 100%,2% 82%,0 73%,3% 61%,0 48%,3% 34%,1% 20%,2% 12%);background-image:repeating-linear-gradient(-43deg,#fff4 0,#fff4 5px,transparent 5px,transparent 11px)}
 .t1{background-color:#efadbd;transform:translateX(-50%) rotate(3deg)}.t3{background-color:#e0c4eb;transform:translateX(-50%) rotate(-9deg);background-image:radial-gradient(circle,#fffc 1.6px,transparent 1.9px);background-size:11px 11px}
 .t0{background-color:#a5dbcd}.t2{background-color:#eac387}
-.polaroid{background:#fff9ee;aspect-ratio:1/1.11;padding:5% 5% 4%;display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:0}
-.polaroid .snap{width:100%;height:68cqw;object-fit:cover;background:#e5cbc8}
-.snap[data-photo=show66_01]{object-position:47% 23%}.snap[data-photo=pckl4]{object-position:center 70%}
+.polaroid{background:#fff9ee;aspect-ratio:auto;padding:9% 5% 6%;display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:0}
+.polaroid .snap{width:100%;height:auto;aspect-ratio:3/4;flex:none;object-fit:contain;background:#f4ecdf}
+.polaroid .snap[data-frame=landscape]{aspect-ratio:4/3}
+.polaroid .snap[data-frame=square]{aspect-ratio:1}
+.polaroid .tape{width:39%;height:9cqw;top:-5cqw}
+.polaroid .saved{top:-2cqw;right:5%;width:9cqw}
 .caption{font-size:6.85cqw;-webkit-line-clamp:1;line-height:1.42;margin:5% 3% 0}
 .polaroid .sig{margin:2% 3% 0;color:#785d66;font-size:4.95cqw}
-.polaroid .drawing{width:10%;right:6%;bottom:5%}
+.polaroid .drawing{width:10%;right:6%;bottom:5cqw}
 .saved{position:absolute;right:4%;top:4%;display:grid;place-items:center;background:#fffc;color:#d3225e;width:11%;aspect-ratio:1;border-radius:50%;font-size:5cqw}
 .saved .ico,.marked .ico{fill:currentColor}
 .empty{grid-column:1/-1;text-align:center;padding:55px 10px;color:#e2cdde}.empty .drawing{color:#ffd674;width:55px;display:block;margin:0 auto 14px}
@@ -882,6 +885,13 @@ function render(){
  board()
 }
 function modeText(){if(online)return t('留言和照片会提交至云端。请勿留下联系方式。可在原浏览器的「我的便签」撤回。','Your note and photo go to the server. Leave out contact details. Withdraw in My notes on this browser.');return persistent?t('投稿只存于本机当前浏览器，不会发送给大颖。','Notes stay in this browser. Nothing is sent to Dior.'):t('浏览器未开放储存，本次留言会在关闭页面后消失。','Storage is unavailable. Closing this page clears the demo.')}
+// The wall is redrawn on filter and language changes. Read each decoded
+// photo's orientation without storing a crop or changing the uploaded file.
+$('#grid').addEventListener('load',({target:img})=>{
+ if(!img.matches('img.snap'))return;
+ const {naturalWidth:w,naturalHeight:h}=img;
+ img.dataset.frame=w>h?'landscape':w===h?'square':'portrait';
+},true);
 function board(){
  const tabs=[t('全部留言','All notes'),...topics()];
  const notes=onWall();
