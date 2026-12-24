@@ -16,7 +16,7 @@ function tourSetlists(en,esc,modal){
   const selected=`<div class="set-guest">${guest?`${guest===t('没有正式嘉宾','No billed guest')?'':t('嘉宾','Guest lineup')} <strong>${esc(guest)}</strong>`:t('现场选曲','Live selections')}</div>
    <ul class="set-picks">${picks.map(i=>row(e.setlist[i-1],full?i:0,marks[i],links[i])).join('')}</ul>`;
   const button=klNight?t(`查看${klNight===1?'首':'次'}晚完整歌单`,`Full setlist · Night ${klNight}`):t('查看完整歌单','Full setlist');
-  const list=full?`<details class="set-full"><summary>${button} <b>${e.setlist.length} ${t('首','songs')}</b></summary>
+  const list=full?`<details class="set-full"><summary>${button} <b>${e.setlist.length} ${e.concert.segments?t('段','segments'):t('首','songs')}</b></summary>
     <div class="set-inner"><p>${esc(basis)}</p><ol class="set-rows">${e.setlist.map((s,k)=>row(s,k+1,marks[k+1],links[k+1],picks.includes(k+1)?klNight?t('当晚限定','Night exclusive'):t('特别曲','Highlight'):'')).join('')}</ol></div></details>`:'';
   const sources=`<div class="set-sources">${refs.map(r=>external(r.url,r.name)).join('')}</div>`;
   const card=`<div class="set-kicker">${e.date.replaceAll('-','.')}　/　${klNight?'KL · DAY '+num(klNight):full?t('完整歌单','Full setlist'):t('仅收录已确认的特别曲','Confirmed highlights only')}</div>`;
@@ -234,7 +234,7 @@ function back(){let p=stack.pop();if(!p)return pop.close();page=null;modal(p.tit
 listen(pop,'close',()=>{if(pop.open)return;stack=[];page=null;$('#site').append($('#toast'))})
 listen(pop,'click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()}})
 const photoURL=k=>'img/'+k+'.jpg'
-const isPortrait=k=>k==='sh4x1'||k==='sh0x1'||k==='sh1x1'||k.startsWith('goody')||k.startsWith('dec21look')||k.startsWith('ig')&&!['ig4','ig102'].includes(k)
+const isPortrait=k=>k==='dec22mic'||k==='sh4x1'||k==='sh0x1'||k==='sh1x1'||k.startsWith('goody')||k.startsWith('dec21look')||k.startsWith('ig')&&!['ig4','ig102'].includes(k)
 function media(e){
  const ps=e.photos,cs=e.clips.filter(v=>!v.post||!ps.some(p=>p.url===v.url));
  const pictures=ps.length?`<div class="filmstrip ${ps.length===1?'single':''}">${ps.slice(0,6).map((p,i)=>`<button class="frame ${e.artwork?'chartArt ':''}${(p.portrait||isPortrait(p.key))?'portrait':''}" data-zoom="${e.id}" data-pos="${i}" aria-label="放大图片 ${i+1} · ${esc(p.caption)}"><img src="${photoURL(p.key)}" alt="${esc(p.caption)}" ${i?'loading="lazy"':''}><span>${ic('more')}</span></button>`).join('')}</div><div class="piclabel">${ps.length>6?`<button data-zoom="${e.id}" data-pos="0" class="moreSet">浏览全部 ${ps.length} 幅影像 ${ic("more")}</button><br>`:""}${esc(ps[0].caption)}　·　${ps.length} ${ps.some(p=>p.still)?'幅，含短片封面':'张'}，点图放大</div>`:'';
@@ -495,16 +495,16 @@ function search(){
  let posts=q?instagramIndex.filter(p=>!p.id&&norm([p.name,p.d,p.excerpt,p.tags,p.co].join(' ')).includes(q)).length:0;
  let lines=q?quotes.filter(s=>norm(s.words+s.credit+(quoteSynonyms[s.id]||"")).includes(q)):[];
  let lead=q&&norm('上海时装周 上海接机 上海fashion week Shanghai Fashion Week').includes(q);
- let evs=q?events.filter(e=>norm([e.title,e.body,e.more,e.onStage,e.setlist,e.concert?.guest,e.concert?.story,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' ')).includes(q)):[];
+ let evs=q?events.filter(e=>norm([e.title,e.body,e.more,e.onStage,e.setlist,e.concert?.guest,e.concert?.story,...Object.values(e.concert?.marks||{}),e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' ')).includes(q)):[];
  let ids=q?order.filter(id=>norm([songs[id].title,songs[id].original,songs[id].artist,songs[id].alias||'',songs[id].date].join(' ')).includes(q)):order.slice(0,5);
  $('#results').innerHTML=`<div class="footnote">${q?ids.length+' 首歌曲 · '+evs.length+' 条记录 · '+lines.length+' 条语录'+(lead?' · 1 个专题':''):'从这几首歌开始'}</div>`+(posts?`<button class="result" data-findposts="${esc($('#query').value)}"><span>${ic('ig')} Instagram 手记<small>还有 ${posts} 篇相关帖文</small></span></button>`:'')+(lead?`<button class="result"  data-action="shanghai"><span>上海时装周与歌迷接机<small>专题 · 10 月 7 日至 15 日</small></span></button>`:'')+lines.map(quoteRow).join('')+ids.map(songRow).join('')+evs.map(smallEvent).join('')+(posts||lead||lines.length+ids.length+evs.length?'':'<div class="empty">没有匹配的记录，试试歌名、年份或城市。</div>');updateControls()
 }
 function credits(){
  modal('关于这份档案',`<div class="reading"><h3>听见大颖</h3><div class="archiveMaker">网站制作 <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>非官方歌迷站，整理至 2026 年 12 月 21 日。本站收录 ${events.length} 条公开记录、${order.length} 首曲目和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
+ <p>非官方歌迷站，整理至 2026 年 12 月 25 日。本站收录 ${events.length} 条公开记录、${order.length} 首曲目和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
  <p>约 2012 年来自她的回忆。加入频道、上传影像和正式发歌分别记载。没有具体日期的事情只写到年或月。采访、回忆和预告按页面提示阅读，平台之间可能存在时区差异。未公开、已删除或未能核实的发帖可能没有收录。</p>
  <div class="links">${link('大颖本人频道','https://www.youtube.com/@Diorlying/about') }${link('NUYOU 专访','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('《访问》人物特写','https://theinterview.asia/topic/217837/')}</div>
- <h3>音乐与影像</h3><p>试听和唱片封面由 Apple Music 或 Spotify 提供。现场、翻唱和合作也可通过 YouTube 观看，歌迷录像单独标记。试听需要网络，曲目可用性因地区而异。巡演照片按场次或城市标注，个别城市配有演出海报。主办方供图选自官方相册及明确署名的媒体图集。歌手、工作室与 CK Star 发布的原片可以在各场详情中打开。Instagram 手记收录了主页上的 1,325 篇个人账号帖文、18 篇合作帖，以及一篇由当年报道保留入口的合唱。核对时主页显示 1,344 篇，逐项取到的不同链接为 1,343 条。另收的合唱是否对应差额，尚无法确认。部分原帖只能查看链接，配图、视频与正文仍可能有遗漏。点击详情内的照片可放大并查看出处。早期经历如无当年录像，会标明回顾时间，或配上相关作品和活动海报。视频封面连接到发布者的原片，个别平台可能需要登录。吉隆坡演唱会首夜组图由 CK Star Entertainment 提供。作品与影像版权归原权利人。</p>
+ <h3>音乐与影像</h3><p>试听和唱片封面由 Apple Music 或 Spotify 提供。现场、翻唱和合作也可通过 YouTube 观看，歌迷录像单独标记。试听需要网络，曲目可用性因地区而异。巡演照片按场次或城市标注，个别城市配有演出海报。主办方供图选自官方相册及明确署名的媒体图集。歌手、工作室与 CK Star 发布的原片可以在各场详情中打开。Instagram 手记收录了主页上的 1,327 篇个人账号帖文、18 篇合作帖，以及一篇由当年报道保留入口的合唱。核对时主页显示 1,346 篇，逐项取到的不同链接为 1,345 条。另收的合唱是否对应差额，尚无法确认。部分原帖只能查看链接，配图、视频与正文仍可能有遗漏。点击详情内的照片可放大并查看出处。早期经历如无当年录像，会标明回顾时间，或配上相关作品和活动海报。视频封面连接到发布者的原片，个别平台可能需要登录。吉隆坡演唱会首夜组图由 CK Star Entertainment 提供。作品与影像版权归原权利人。</p>
  <div class="links">${link('吉隆坡 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('云顶 · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('新加坡 · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('槟城 · 东方日报','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>收藏只存于当前浏览器和设备。全站无需注册。</p></div>`)
 }
 const actions={setguide:sets.guide,promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
@@ -553,7 +553,8 @@ listen(document,'click',ev=>{
 listen(document,'keydown',e=>{if(e.key==='Escape')menu(false);if(e.key==='/'&&!pop.open&&!e.metaKey&&!e.ctrlKey){e.preventDefault();actions.search()}});
 function scrollUpdate(){
  $('header').classList.toggle('scrolled',scrollY>24);
- const links=all('nav a');let target=links.filter(a=>$(a.getAttribute('href')).getBoundingClientRect().top<window.innerHeight*.33).pop();
+ const links=all('#navMenu a');
+ let target=links.filter(a=>document.getElementById(a.dataset.section||a.hash.slice(1))?.getBoundingClientRect().top<window.innerHeight*.33).pop();
  if(innerHeight+scrollY>=document.documentElement.scrollHeight-5)target=links.at(-1);
  links.forEach(a=>a.classList.toggle('active',a===target));checkMini()
 }
@@ -836,7 +837,7 @@ function back(){let p=stack.pop();if(!p)return pop.close();page=null;modal(p.tit
 listen(pop,'close',()=>{if(pop.open)return;stack=[];page=null;$('#site').append($('#toast'))})
 listen(pop,'click',e=>{if(e.target===pop){let r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()}})
 const photoURL=k=>'img/'+k+'.jpg'
-const isPortrait=k=>k==='sh4x1'||k==='sh0x1'||k==='sh1x1'||k.startsWith('goody')||k.startsWith('dec21look')||k.startsWith('ig')&&!['ig4','ig102'].includes(k)
+const isPortrait=k=>k==='dec22mic'||k==='sh4x1'||k==='sh0x1'||k==='sh1x1'||k.startsWith('goody')||k.startsWith('dec21look')||k.startsWith('ig')&&!['ig4','ig102'].includes(k)
 function media(e){
  const ps=e.photos,cs=e.clips.filter(v=>!v.post||!ps.some(p=>p.url===v.url));
  const pictures=ps.length?`<div class="filmstrip ${ps.length===1?'single':''}">${ps.slice(0,6).map((p,i)=>`<button class="frame ${e.artwork?'chartArt ':''}${(p.portrait||isPortrait(p.key))?'portrait':''}" data-zoom="${e.id}" data-pos="${i}" aria-label="Enlarge photo ${i+1} · ${esc(p.caption)}"><img src="${photoURL(p.key)}" alt="${esc(p.caption)}" ${i?'loading="lazy"':''}><span>${ic('more')}</span></button>`).join('')}</div><div class="piclabel">${ps.length>6?`<button data-zoom="${e.id}" data-pos="0" class="moreSet">View all ${ps.length} images ${ic("more")}</button><br>`:""}${esc(ps[0].caption)} · ${ps.length} ${ps.length===1?(ps[0].still?'still':'photo'):ps.some(p=>p.still)?'images and video stills':'photos'} · Tap to enlarge</div>`:'';
@@ -1104,16 +1105,16 @@ function search(){
  let posts=q?instagramIndex.filter(p=>!p.id&&norm(withTitles([p.name,p.d,p.excerpt,p.tags,p.co].join(' '))).includes(q)).length:0;
  let lines=q?quotes.filter(s=>norm(withTitles(s.words+s.credit+(quoteSynonyms[s.id]||""))).includes(q)):[];
  let lead=q&&norm('Shanghai airport Shanghai Fashion Week').includes(q);
- let evs=q?events.filter(e=>norm(withTitles([e.title,e.body,e.more,e.onStage,e.setlist,e.concert?.guest,e.concert?.story,e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' '))).includes(q)):[];
+ let evs=q?events.filter(e=>norm(withTitles([e.title,e.body,e.more,e.onStage,e.setlist,e.concert?.guest,e.concert?.story,...Object.values(e.concert?.marks||{}),e.feature,...e.photos.map(v=>v.by+' '+v.caption),...e.clips.map(v=>v.name),e.date,date(e.date),e.kind,e.note,...e.sources.map(i=>i.name)].join(' '))).includes(q)):[];
  let ids=q?order.filter(id=>norm(withTitles([songs[id].title,songs[id].original,songs[id].artist,songs[id].alias||'',songs[id].date].join(' '))).includes(q)):order.slice(0,5);
  $('#results').innerHTML=`<div class="footnote">${q?ids.length+(ids.length===1?' song · ':' songs · ')+evs.length+(evs.length===1?' event · ':' events · ')+lines.length+(lines.length===1?' quote':' quotes')+(lead?' · 1 feature':''):'Start with these songs'}</div>`+(posts?`<button class="result" data-findposts="${esc($('#query').value)}"><span>${ic('ig')} Instagram journal<small>${posts} related ${posts===1?'post':'posts'}</small></span></button>`:'')+(lead?`<button class="result"  data-action="shanghai"><span>Shanghai Fashion Week and the airport welcome<small>Feature · 7–15 October</small></span></button>`:'')+lines.map(quoteRow).join('')+ids.map(songRow).join('')+evs.map(smallEvent).join('')+(posts||lead||lines.length+ids.length+evs.length?'':'<div class="empty">No matches. Try a song title, year or city.</div>');updateControls()
 }
 function credits(){
  modal('About the archive',`<div class="reading"><h3>Listen to DIOR</h3><div class="archiveMaker">Site by <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>An unofficial fan site updated on 21 December 2026. Explore ${events.length} events, ${order.length} tracks and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
+ <p>An unofficial fan site updated on 25 December 2026. Explore ${events.length} events, ${order.length} tracks and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
  <p>Early dates such as 2012 are estimates based on DIOR’s recollections. Channel registrations, uploads and releases have separate entries. Approximate dates are shown by year or month. Announcements, interviews and later accounts are labelled. Time zones can affect dates. Private, deleted or unverified posts may be absent.</p>
  <div class="links">${link('DIOR’s channel','https://www.youtube.com/@Diorlying/about') }${link('NUYOU interview','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('The Interview profile','https://theinterview.asia/topic/217837/')}</div>
- <h3>Music and images</h3><p>Apple Music and Spotify provide artwork and previews. YouTube performances, including fan recordings, are labelled separately. Previews require an internet connection and vary by region. Song titles match the Chinese edition. Quotes are translated into English. Tour images are grouped by show or city, with posters for some stops. Promoter images come from official albums and credited press galleries. Open a show for clips from DIOR, her studio and CK Star. The Instagram journal contains 1,325 personal posts, 18 collaborations and one duet found in a news report. The profile showed 1,344 posts but only 1,343 distinct links could be checked there. It is unclear whether the duet explains the difference. Some entries have only a link. Photos, video and text may be incomplete. Tap an image for its credit. Early events may use later interviews or related artwork. Videos open at their original source and may require sign-in. CK Star Entertainment supplied the opening-night photos from Kuala Lumpur. All works and images belong to their respective rights holders.</p>
+ <h3>Music and images</h3><p>Apple Music and Spotify provide artwork and previews. YouTube performances, including fan recordings, are labelled separately. Previews require an internet connection and vary by region. Song titles match the Chinese edition. Quotes are translated into English. Tour images are grouped by show or city, with posters for some stops. Promoter images come from official albums and credited press galleries. Open a show for clips from DIOR, her studio and CK Star. The Instagram journal contains 1,327 personal posts, 18 collaborations and one duet found in a news report. The profile showed 1,346 posts but only 1,345 distinct links could be checked there. It is unclear whether the duet explains the difference. Some entries have only a link. Photos, video and text may be incomplete. Tap an image for its credit. Early events may use later interviews or related artwork. Videos open at their original source and may require sign-in. CK Star Entertainment supplied the opening-night photos from Kuala Lumpur. All works and images belong to their respective rights holders.</p>
  <div class="links">${link('Kuala Lumpur · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/12/13/870078')}${link('Genting · YesBoss','https://yes-boss.asia/entertainment/94016/')}${link('Singapore · 8world','https://vibes.8world.com/music/dior-da-ying-concert-singapore-3100601')}${link('Penang · Oriental Daily','https://www.orientaldaily.com.my/news/entertainment/2026/06/28/828961')}</div><p>Saved items stay in this browser on this device. No account is required.</p></div>`)
 }
 const actions={setguide:sets.guide,promoter:()=>albumPage(4),instagram:feedIG,quotes:quotesPage,fashion:fashionPage,shanghai:shPage,shphotos:()=>albumPage(3),
@@ -1162,7 +1163,8 @@ listen(document,'click',ev=>{
 listen(document,'keydown',e=>{if(e.key==='Escape')menu(false);if(e.key==='/'&&!pop.open&&!e.metaKey&&!e.ctrlKey){e.preventDefault();actions.search()}});
 function scrollUpdate(){
  $('header').classList.toggle('scrolled',scrollY>24);
- const links=all('nav a');let target=links.filter(a=>$(a.getAttribute('href')).getBoundingClientRect().top<window.innerHeight*.33).pop();
+ const links=all('#navMenu a');
+ let target=links.filter(a=>document.getElementById(a.dataset.section||a.hash.slice(1))?.getBoundingClientRect().top<window.innerHeight*.33).pop();
  if(innerHeight+scrollY>=document.documentElement.scrollHeight-5)target=links.at(-1);
  links.forEach(a=>a.classList.toggle('active',a===target));checkMini()
 }
@@ -1500,9 +1502,11 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
    <div class="tabs" id="queueTabs">${groups.map(([key,name])=>`<button data-mode="${key}">${name}</button>`).join('')}</div>
    <div class="queueStatus"><div class="footnote" role="status" id="queueCount"></div><button class="simple" data-action="audioShuffle">${ic('sound')}${tr('随机听音频','Audio shuffle')}</button></div><div id="songList"></div>`,bind)
  }
- const news=events.filter(e=>e.date.length===10).slice(-12).reverse();
+ const dated=events.filter(e=>e.date.length===10).reverse();
+ const news=dated.filter((e,i)=>i<12||e.date===dated[11].date);
  const shows=[
   {day:'2026-12-31',id:'sutera27',place:tr('12 月 31 日 · 新山五福城广场','31 Dec · Sutera Mall, JB'),name:'Sutera Together · MUSICHELLA 2027'},
+  {day:'2027-01-23',id:'spritzer27',place:tr('1 月 23 日 · IOI Mall Damansara','23 Jan · IOI Mall Damansara'),name:tr('Spritzer 星际派对 · 免费票 1 月 4 日开放','Spritzer CNY Galaxy Party · Free passes from 4 Jan')},
   {day:'2027-01-30',id:'ig35',place:tr('1 月 30 日 · 双威水上乐园','30 Jan · Sunway Lagoon'),name:'One Love Asia Festival'}
  ];
  function upcoming(){

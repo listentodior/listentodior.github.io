@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://listentodior.github.io/img/kl6.jpg">
 <meta property="og:image:alt" content="DIOR 大颖 · 吉隆坡演唱会">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="main.css?v=20261221-21">
+<link rel="stylesheet" href="main.css?v=20261225-03">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='15' fill='%232a1525'/%3E%3Cpath d='M24 3Q26 22 44 24Q26 26 24 45Q22 26 4 24Q22 22 24 3' fill='%23ffb3d5'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -27,7 +27,7 @@
 </defs></svg>
 <header><div class="nav wrap">
 <a class="brand" href="#home" aria-label="听见大颖，回首页"><span>Dior</span><svg viewBox="0 0 52 43"><path d="M10 31C7 25 2 13 8 11C13 9 18 16 21 20C25 8 32 0 36 3C43 9 32 27 9 39C14 36 27 33 38 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><use href="#spark" transform="translate(45 24) scale(.62)"/></svg></a>
-<nav id="navMenu" aria-label="主导航"><a href="#home" class="active">首页</a><a href="#about">认识大颖</a><a href="#highlights">高光时刻</a><a href="#timeline">时光轴</a><a href="#music">音乐作品</a><a href="#live">巡演足迹</a><a href="#quotes">语录手记</a></nav>
+<nav id="navMenu" aria-label="主导航"><a href="#home" class="active">首页</a><a href="#about">认识大颖</a><a href="#highlights">高光时刻</a><a href="#timeline">时光轴</a><a href="#music">音乐作品</a><a href="#live">巡演足迹</a><a href="#quotes">语录手记</a><a href="./wall.html?lang=zh" data-section="fanwall">留言墙</a></nav>
 <div class="navtools"><button data-action="search" aria-label="搜索" class="round" title="搜索歌曲和故事"><i data-icon="search"></i></button><span class="bar"></span><button data-action="favorites" class="collection" aria-label="我的收藏"><i data-icon="heart"></i><span>我的收藏</span></button><label class="localePicker"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg><span aria-hidden="true">中文</span><i data-icon="down"></i><select id="language" aria-label="切换语言" title="切换语言"><option value="zh">中文</option><option value="en">English</option></select></label><button class="round menu" data-action="menu" aria-label="展开导航" aria-expanded="false" aria-controls="navMenu"><i data-icon="menu"></i></button></div>
 </div></header>
 <main>
@@ -79,7 +79,7 @@
 </div></div>
 </section>
 <div class="wrap features">
-<button data-action="instagram"><img loading="lazy" src="img/profile34.jpg" alt=""><span><small>@diorlying · 1,344 篇</small>Instagram 手记</span><i data-icon="more"></i></button>
+<button data-action="instagram"><img loading="lazy" src="img/profile34.jpg" alt=""><span><small>@diorlying · 1,346 篇</small>Instagram 手记</span><i data-icon="more"></i></button>
 <button data-action="fashion"><img loading="lazy" src="img/bella62.jpg" alt=""><span><small>FASHION</small>时尚影集</span><i data-icon="more"></i></button>
 <button data-gallery="all"><img loading="lazy" src="img/gent61.jpg" alt=""><span><small>GALLERY</small>大颖的相册</span><i data-icon="more"></i></button>
 </div>
@@ -165,6 +165,30 @@
 <div id="quoteCard" aria-live="polite"></div>
 <div class="quoteCtrl"><button data-turn="-1"><i data-icon="chevron"></i>上一句</button><span id="qNum"></span><button data-turn="1">下一句<i data-icon="chevron"></i></button></div>
 </section>
+<section class="wrap" id="fanwall" aria-labelledby="wallInviteTitle">
+<div class="wallInvite">
+<div class="wallIntro">
+<div class="wallLabel"><svg viewBox="0 0 40 45" aria-hidden="true"><use href="#stars"/></svg>小太阳留言墙</div>
+<h2 id="wallInviteTitle">小太阳们，<span>给大颖留言吧！</span></h2>
+<p>点一张便签，写几句想说的话，<span>也可以附上一张合照。</span></p>
+<a class="btn mainbtn" href="./wall.html?lang=zh"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>去留言墙</a>
+</div>
+<div class="wallPrompts" role="group" aria-label="选一张便签写留言">
+<a class="wallPrompt" href="./wall.html?lang=zh&amp;theme=dear#write">
+<span class="promptText">大颖的哪一首歌，陪你度过了特别的一天？</span>
+<span class="promptTheme"><svg aria-hidden="true" class="wallPen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>想对你说</span>
+<svg class="promptArt" aria-hidden="true" viewBox="0 0 60 60" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"><path d="M15 30c-2-10 6-17 16-16 12 0 19 10 15 21-5 15-28 14-31-5ZM29 4l1 6M10 10l5 7M4 29l6 1M8 47l6-5M27 49l-1 7m15-9 3 6m3-14 8 3m-5-15 7-2M43 14l5-7M25 26l-.4 3m10-4-.3 3m-11 6c4 6 11 6 15-1"/></svg></a>
+<a class="wallPrompt" href="./wall.html?lang=zh&amp;theme=christmas#write">
+<span class="promptText">今年圣诞，你想送大颖一句什么祝福？</span>
+<span class="promptTheme"><svg aria-hidden="true" class="wallPen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>圣诞留言</span>
+<svg class="promptArt" aria-hidden="true" viewBox="0 0 60 60" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"><path d="M30 5 16 23l7-1L9 39l9-2-13 12 47-2-11-12 8 1-12-15 6 1-13-17M27 55l1-6m6 0v6"/></svg></a>
+<a class="wallPrompt" href="./wall.html?lang=zh&amp;theme=tour#write">
+<span class="promptText">散场以后，你最常翻出来看的，是哪一张照片？</span>
+<span class="promptTheme"><svg aria-hidden="true" class="wallPen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>巡演回忆</span>
+<svg class="promptArt" aria-hidden="true" viewBox="0 0 60 60" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"><path d="M15 43 18 15 48 5 47 35M18 21l30-9M15 43C13 31-5 44 6 49q7 1 9-6Zm32-8c-5-6-17 1-12 7 5 3 12-3 12-7Z"/></svg></a>
+</div>
+</div>
+</section>
 </main>
 <footer class="wrap"><div>听见大颖 <span>·</span> 非官方歌迷站</div><div class="archiveMaker">网站制作 <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div><button data-action="credits">收录说明与图片来源</button></footer>
 <div class="mini" hidden><button class="round" data-action="play" aria-label="播放试听"><i data-icon="play"></i></button><button data-action="now" id="miniName"></button><button class="round" data-action="next" aria-label="下一首"><i data-icon="next"></i></button><button class="round" data-action="hide" aria-label="隐藏播放器"><i data-icon="x"></i></button></div>
@@ -179,7 +203,7 @@
 </defs></svg>
 <header><div class="nav wrap">
 <a class="brand" href="#home" aria-label="Listen to DIOR, home"><span>Dior</span><svg viewBox="0 0 52 43"><path d="M10 31C7 25 2 13 8 11C13 9 18 16 21 20C25 8 32 0 36 3C43 9 32 27 9 39C14 36 27 33 38 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><use href="#spark" transform="translate(45 24) scale(.62)"/></svg></a>
-<nav id="navMenu" aria-label="Main navigation"><a href="#home" class="active">Home</a><a href="#about">About</a><a href="#highlights">Highlights</a><a href="#timeline">Timeline</a><a href="#music">Music</a><a href="#live">Tour</a><a href="#quotes">Quotes</a></nav>
+<nav id="navMenu" aria-label="Main navigation"><a href="#home" class="active">Home</a><a href="#about">About</a><a href="#highlights">Highlights</a><a href="#timeline">Timeline</a><a href="#music">Music</a><a href="#live">Tour</a><a href="#quotes">Quotes</a><a href="./wall.html?lang=en" data-section="fanwall">Fan wall</a></nav>
 <div class="navtools"><button data-action="search" aria-label="Search" class="round" title="Search songs and stories"><i data-icon="search"></i></button><span class="bar"></span><button data-action="favorites" class="collection" aria-label="Saved"><i data-icon="heart"></i><span>Saved</span></button><label class="localePicker"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg><span aria-hidden="true">EN</span><i data-icon="down"></i><select id="language" aria-label="Language" title="Language"><option value="zh">Chinese</option><option value="en">English</option></select></label><button class="round menu" data-action="menu" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu"><i data-icon="menu"></i></button></div>
 </div></header>
 <main>
@@ -231,7 +255,7 @@
 </div></div>
 </section>
 <div class="wrap features">
-<button data-action="instagram"><img loading="lazy" src="img/profile34.jpg" alt=""><span><small>@diorlying · 1,344 posts</small>Instagram journal</span><i data-icon="more"></i></button>
+<button data-action="instagram"><img loading="lazy" src="img/profile34.jpg" alt=""><span><small>@diorlying · 1,346 posts</small>Instagram journal</span><i data-icon="more"></i></button>
 <button data-action="fashion"><img loading="lazy" src="img/bella62.jpg" alt=""><span><small>FASHION</small>Fashion stories</span><i data-icon="more"></i></button>
 <button data-gallery="all"><img loading="lazy" src="img/gent61.jpg" alt=""><span><small>GALLERY</small>Photo album</span><i data-icon="more"></i></button>
 </div>
@@ -317,6 +341,30 @@
 <div id="quoteCard" aria-live="polite"></div>
 <div class="quoteCtrl"><button data-turn="-1"><i data-icon="chevron"></i>Previous</button><span id="qNum"></span><button data-turn="1">Next<i data-icon="chevron"></i></button></div>
 </section>
+<section class="wrap" id="fanwall" aria-labelledby="wallInviteTitle">
+<div class="wallInvite">
+<div class="wallIntro">
+<div class="wallLabel"><svg viewBox="0 0 40 45" aria-hidden="true"><use href="#stars"/></svg>FAN WALL</div>
+<h2 id="wallInviteTitle">Little Suns, leave Dior a note!</h2>
+<p>Pick a note to start writing. You can add a photo, too.</p>
+<a class="btn mainbtn" href="./wall.html?lang=en"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>Visit the fan wall</a>
+</div>
+<div class="wallPrompts" role="group" aria-label="Choose a note to start writing">
+<a class="wallPrompt" href="./wall.html?lang=en&amp;theme=dear#write">
+<span class="promptText">Which Dior song got you through a day you still remember?</span>
+<span class="promptTheme"><svg aria-hidden="true" class="wallPen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>Dear Dior</span>
+<svg class="promptArt" aria-hidden="true" viewBox="0 0 60 60" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"><path d="M15 30c-2-10 6-17 16-16 12 0 19 10 15 21-5 15-28 14-31-5ZM29 4l1 6M10 10l5 7M4 29l6 1M8 47l6-5M27 49l-1 7m15-9 3 6m3-14 8 3m-5-15 7-2M43 14l5-7M25 26l-.4 3m10-4-.3 3m-11 6c4 6 11 6 15-1"/></svg></a>
+<a class="wallPrompt" href="./wall.html?lang=en&amp;theme=christmas#write">
+<span class="promptText">What would you put in a Christmas card for Dior?</span>
+<span class="promptTheme"><svg aria-hidden="true" class="wallPen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>Christmas</span>
+<svg class="promptArt" aria-hidden="true" viewBox="0 0 60 60" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"><path d="M30 5 16 23l7-1L9 39l9-2-13 12 47-2-11-12 8 1-12-15 6 1-13-17M27 55l1-6m6 0v6"/></svg></a>
+<a class="wallPrompt" href="./wall.html?lang=en&amp;theme=tour#write">
+<span class="promptText">Which concert photo do you keep going back to?</span>
+<span class="promptTheme"><svg aria-hidden="true" class="wallPen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M4 16l4 4"/></svg>Tour memories</span>
+<svg class="promptArt" aria-hidden="true" viewBox="0 0 60 60" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none"><path d="M15 43 18 15 48 5 47 35M18 21l30-9M15 43C13 31-5 44 6 49q7 1 9-6Zm32-8c-5-6-17 1-12 7 5 3 12-3 12-7Z"/></svg></a>
+</div>
+</div>
+</section>
 </main>
 <footer class="wrap"><div>Listen to DIOR <span>·</span> Unofficial fan site</div><div class="archiveMaker">Site by <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div><button data-action="credits">Credits and sources</button></footer>
 <div class="mini" hidden><button class="round" data-action="play" aria-label="Play preview"><i data-icon="play"></i></button><button data-action="now" id="miniName"></button><button class="round" data-action="next" aria-label="Next track"><i data-icon="next"></i></button><button class="round" data-action="hide" aria-label="Hide player"><i data-icon="x"></i></button></div>
@@ -324,6 +372,6 @@
 <div id="toast" role="status"></div>
 </template>
 <audio id="audio" preload="metadata"></audio>
-<script src="archive.js?v=20261221-21"></script>
-<script src="main.js?v=20261221-21"></script>
+<script src="archive.js?v=20261225-01"></script>
+<script src="main.js?v=20261225-03"></script>
 </body></html>
