@@ -46,4 +46,169 @@ function paperLanguage(l){
 let initial=new URLSearchParams(location.search).get('lang')||document.body.dataset.start;
 if(!initial)try{initial=localStorage.getItem('hearDior.language')}catch{}
 paperLanguage(initial==='en'?'en':'zh');
-</script></body></html>
+</script><!-- consented analytics -->
+<script>// Public pages only. No analytics library or telemetry before opt-in.
+(()=>{
+ 'use strict';
+ const site='https://listentodior.github.io', measurement='G-2YRLDMWCHP';
+ const paths={'/':'home','/index.html':'home','/wall.html':'wall','/chronology.html':'timeline'};
+ const page=paths[location.pathname];
+ if(location.origin!==site||!page||window.top!==window)return;
+ const config={"url":"https://sgkmcgadyhbfiqhohqhj.supabase.co","key":"sb_publishable_NUfXoWSngVSa6OMhrRefnw_0X2ahehm"};
+ const consentKey='dior.analytics.v1', visitKey='dior.browser.v1', channelKey='dior.source';
+ const staffKey='dior-wall-'+new URL(config.url).hostname+'-review';
+ const isStaff=()=>{try{return location.hash==='#admin'||staffKey in sessionStorage}catch{return true}};
+ if(isStaff())return;
+ const lang=()=>document.documentElement.lang.startsWith('en')?'en':'zh';
+ const text=(zh,en)=>lang()==='en'?en:zh;
+ const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
+ const store=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
+ const now=()=>Date.now(), days=86400000;
+ let choice=get(consentKey),enabled=false,visit='',source='',tagged=false,viewed=false,lastSong=null;
+ const domains={instagram:'instagram.com',facebook:'facebook.com',threads:'threads.com',google:'google.com'};
+ function getSource(){
+  const tag=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();
+  const aliases={ig:'instagram',fb:'facebook'};
+  let found=Object.hasOwn(domains,tag)?tag:Object.hasOwn(aliases,tag)?aliases[tag]:'';
+  let host='';
+  try{host=new URL(document.referrer).hostname}catch{}
+  if(!found&&host&&host!==location.hostname){
+   const matches=d=>host===d||host.endsWith('.'+d);
+   found=Object.keys(domains).find(k=>matches(domains[k]))||
+    (matches('threads.net')?'threads':matches('fb.com')?'facebook':/(^|\.)google\.(?:[a-z]{2}|com\.[a-z]{2}|co\.[a-z]{2})$/.test(host)?'google':'other');
+  }
+  try{
+   const prior=sessionStorage.getItem(channelKey);
+   if(!found&&(Object.hasOwn(domains,prior)||prior==='other'))found=prior;
+   sessionStorage.setItem(channelKey,found||'direct');
+  }catch{}
+  return found||'direct';
+ }
+ function device(){
+  const ua=navigator.userAgent;
+  if(/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return 'tablet';
+  return /Mobile|iPhone|iPod/i.test(ua)?'mobile':'desktop';
+ }
+ function gtag(){window.dataLayer.push(arguments)}
+ function google(){
+  if(tagged)return;
+  tagged=true;
+  window.dataLayer=window.dataLayer||[];
+  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('js',new Date());
+  gtag('config',measurement,{
+   send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
+   cookie_domain:'none',cookie_expires:90*86400,cookie_flags:'SameSite=Lax;Secure',
+   page_location:site+(page==='home'?'/':location.pathname),
+   page_title:{home:'Listen to Dior',timeline:'Timeline',wall:'Message wall'}[page],
+   page_referrer:domains[source]?'https://'+domains[source]+'/':''
+  });
+  const tag=document.createElement('script');
+  tag.async=true;tag.referrerPolicy='no-referrer';
+  tag.src='https://www.googletagmanager.com/gtag/js?id='+measurement;
+  document.head.append(tag);
+ }
+ function record(song=null){
+  if(!enabled||isStaff())return;
+  const body={p_visit:visit,p_kind:song?'song':'view',p_page:page,p_lang:lang(),
+    p_source:source,p_device:device(),p_song:song?song.id:null};
+  fetch(config.url+'/rest/v1/rpc/site_count',{method:'POST',credentials:'omit',keepalive:true,
+    referrerPolicy:'no-referrer',headers:{apikey:config.key,'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});
+  google();
+  gtag('event',song?'song_preview':'page_view',{send_to:measurement,site_language:body.p_lang,
+    ...(song?{song_id:String(song.id),song_title:song.title}:{})});
+ }
+ function start(){
+  if(enabled||isStaff()||choice!=='yes'||document.prerendering)return;
+  const [id,expires]=(get(visitKey)||'').split('|');
+  visit=Number(expires)>now()&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)?id:crypto.randomUUID();
+  store(visitKey,visit+'|'+(now()+90*days));
+  source=getSource();enabled=true;
+  window['ga-disable-'+measurement]=false;
+  if(tagged)gtag('consent','update',{analytics_storage:'granted'});
+  if(!viewed){viewed=true;record()}
+ }
+ function stop(){
+  enabled=false;visit='';lastSong=null;store(visitKey,null);
+  try{sessionStorage.removeItem(channelKey)}catch{}
+  window['ga-disable-'+measurement]=true;
+  if(tagged)gtag('consent','update',{analytics_storage:'denied'});
+  for(const name of ['_ga','_ga_'+measurement.slice(2)]){
+   document.cookie=name+'=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+  }
+ }
+ const audio=document.querySelector('#audio');
+ if(page==='home'&&audio){
+  audio.addEventListener('playing',()=>{
+   if(!enabled||typeof library==='undefined')return;
+   const src=audio.getAttribute('src');
+   const song=src&&Object.values(library.zh.songs).find(s=>s.src===src);
+   if(song&&Number.isInteger(song.id)&&lastSong!==song.id){lastSong=song.id;record(song)}
+  });
+  audio.addEventListener('ended',()=>{lastSong=null});
+ }
+ // A fresh document for sign-in keeps the Google script out of the review session.
+ if(page==='wall')document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-a="admin"]'))return;
+  if(tagged){
+   e.preventDefault();e.stopImmediatePropagation();
+   location.assign('/admin/?lang='+lang());
+  }
+ },true);
+ const style=document.createElement('style');
+ style.textContent=`
+ #sitePrivacy{position:fixed;z-index:1100;right:clamp(12px,2vw,28px);bottom:max(16px,env(safe-area-inset-bottom));padding:17px 19px;box-sizing:border-box;max-height:70dvh;overflow:auto;background:#281825;color:#fff4f9;border:1px solid #704658;border-radius:19px;box-shadow:0 9px 42px #10091155;width:min(392px,100% - 24px);font:14px/1.58 system-ui,sans-serif;text-align:left;letter-spacing:normal}
+ #sitePrivacy[hidden],body:has(dialog[open]) #sitePrivacy{display:none}
+ body:has(.mini:not([hidden])) #sitePrivacy{bottom:96px;max-height:calc(100dvh - 118px)}
+ #sitePrivacy strong{font-size:16px;color:#ffb0cf;font-weight:650}#sitePrivacy p{font:inherit;color:inherit;margin:6px 0}
+ #sitePrivacy summary,#sitePrivacy a{color:#ffd0e3;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+ #sitePrivacy details{font-size:13px;color:#e6cdda}
+ #sitePrivacy div{display:flex;gap:10px;margin-top:12px}
+ #sitePrivacy button{display:block;float:none;flex:1;background:#442636;border:1px solid #a8748e;color:#ffdeec;border-radius:24px;height:41px;padding:0;font:600 14px system-ui,sans-serif;cursor:pointer}
+ #sitePrivacy button:hover,#sitePrivacy button:focus-visible{color:#281825;background:#ffb0cf}
+ #sitePrivacySettings{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:5px;margin:0 auto}
+ #sitePrivacySettings.paper{display:block;float:none;color:#6e455b;margin:22px auto}
+ @media print{#sitePrivacy,#sitePrivacySettings,#sitePrivacySettings.paper{display:none!important}}
+ `;
+ document.head.append(style);
+ const settings=document.createElement('button'),notice=document.createElement('div');
+ settings.id='sitePrivacySettings';settings.type='button';
+ settings.setAttribute('aria-controls','sitePrivacy');
+ notice.id='sitePrivacy';notice.setAttribute('role','region');notice.setAttribute('aria-labelledby','privacyTitle');
+ notice.hidden=['yes','no'].includes(choice);
+ document.body.append(notice);
+ function mount(){
+  if(settings.isConnected)return;
+  if(page==='timeline')settings.className='paper';
+  (document.querySelector('.footlinks,footer')||document.body).append(settings);
+ }
+ function render(){
+  settings.textContent=text('隐私与统计','Privacy & analytics');
+  const intro=text('可以帮我们了解大家喜欢哪些页面和歌曲吗？','May we count visits and song previews?');
+  const info=text('同意后，本站和 Google Analytics 会用 Cookie 和随机编号统计访问与试听。拒绝也可以正常使用网站。','With your permission, this site and Google Analytics use cookies and random IDs to count visits and plays. You can use the entire site either way.');
+  const detail=text('统计页面、语言、设备类别、大致地区、来源和试听曲目，不发送留言、照片或表单内容。本站通过 Supabase 汇总数据，浏览器编号用于去重，闲置 90 天后清理。我们会记住你的选择，可随时在页尾撤回。','We count pages, languages, device types, approximate regions, traffic sources and song previews. No messages, photos or form contents are sent for analytics. Site totals are stored with Supabase. Browser IDs are cleared after 90 days of inactivity. We remember your choice. You can change it in the footer anytime.');
+  const status=choice==='yes'?text('统计已开启','Analytics on'):choice==='no'?text('统计已关闭','Analytics off'):intro;
+  notice.innerHTML='<strong id="privacyTitle">'+status+'</strong><p>'+info+'</p><details><summary>'+text('隐私说明','Privacy notice')+'</summary><p>'+detail+'</p><a target="_blank" rel="noopener noreferrer" href="https://policies.google.com/technologies/partner-sites">'+text('Google 如何使用数据','How Google uses data')+' ↗</a></details><div><button type="button" value="no">'+text('不同意','Decline')+'</button><button type="button" value="yes">'+text('同意','Allow')+'</button></div>';
+  mount();
+ }
+ settings.onclick=()=>{render();notice.hidden=false;notice.querySelector('button').focus({preventScroll:true})};
+ notice.onclick=e=>{
+  if(!e.target.matches('button'))return;
+  choice=e.target.value;store(consentKey,choice);notice.hidden=true;
+  if(choice==='yes')start();else stop();
+ };
+ addEventListener('storage',e=>{
+  if(e.key!==consentKey&&e.key!==null)return;
+  choice=get(consentKey);notice.hidden=!!choice;
+  if(choice!=='yes')stop();
+  render();
+ });
+ addEventListener('pageshow',e=>{if(e.persisted&&get(consentKey)!=='yes'){stop();choice=get(consentKey);notice.hidden=!!choice;render()}});
+ new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ if(page==='wall')new MutationObserver(mount).observe(document.getElementById('foot'),{childList:true});
+ document.addEventListener('prerenderingchange',start,{once:true});
+ render();start();
+})();
+</script>
+<!-- consented analytics -->
+</body></html>
