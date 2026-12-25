@@ -1,0 +1,77 @@
+name: Verified fan archive update
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/dior-114dcbfc86cf.yml]
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.repository == 'listentodior/listentodior.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Check base revision
+        run: |
+          test "$(git rev-parse HEAD^)" = "114dcbfc86cf7faf8bbd73a4f0162cbb26f6f599"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/dior-114dcbfc86cf.yml"
+      - name: Prepare data 1
+        run: |
+          cat >> "$RUNNER_TEMP/dior-update.json" <<'DIOR_JSON'
+          {"wall.html":{"before":"692d09f6211d4aba4b54dee8572b9d681f155ac3dba53a4046919e60b3a567df","after":"6534d8fdd40ee029480aba274effcee9771cfc03d98046149ce6b98759169ee2","edits":[[479,522,"7N6YCQ8eT+81K5+K1TdKrszkhZC/y9bbviwCm1W9Ocg"],[409096,409164,"A signed letter fills the same space as the developing portrait"],[409223,409418,"noteFace{\n display:flex;position:relative;flex-direction:column;align-items:stretch;\n justify-content:center;flex:none;aspect-ratio:3/4;width:100%;min-width:0;\n padding:14% 9% 12%;isolation:isolate;overflow:hidden;\n background:linear-gradient(145deg,#fff4,transparent 65%),linear-gradient(var(--paper),var(--fade));\n box-shadow:inset 0 0 0 1px #431f3310;\n}\n.photoCard .noteFace:before{\n content:\"\";position:absolute;inset:0;z-index:-1;\n background:repeating-linear-gradient(transparent 0,transparent calc(12cqw - 1px),#87506615 calc(12cqw - 1px),#87506615 12cqw);\n}\n.photoCard .noteFace .memo{line-height:1.5;font-size:7.5cqw;-webkit-line-clamp:6}\n:lang(en) .photoCard .noteFace .memo{font-size:8cqw;line-height:1.4}\n.photoCard .letterDate{position:absolute;top:6%;left:9%;font:600 4.4cqw/1.4 var(--ui);letter-spacing:.09em;opacity:.74}\n.photoCard .noteFace .drawing{position:absolute;top:4%;right:6%;width:16%;transform:rotate(8deg);opacity:.87}\n.photoCard .noteSong{\n display:flex;align-items:center;min-width:0;gap:1.8cqw;white-space:nowrap;\n margin:5% 3% 0;font:500 5.45cqw/1.78 var(--hand);color:#754e61\n}\n.photoCard .noteSong .ico{flex:none;width:5.8cqw;height:5.8cqw}\n.noteSong>span{overflow:hidden;text-overflow:ellipsis;min-width:0"],[409575,409618,"\n .photoCard.polaroid .sig{padding-top:4cqw}\n .photoCard .noteFace .memo{font-size:max(8.05cqw,13px);-webkit-line-clamp:5}\n :lang(en) .photoCard .noteFace .memo{font-size:max(8.85cqw,14px)}\n .photoCard .letterDate{font-size:max(5.4cqw,9px)}\n .photoCard .noteSong{font-size:max(6.4cqw,11px);line-height:1.6}\n}\n@media(prefers-reduced-motion:no-preference){\n .photoCard .developed{animation:printIn .24s ease-out both}\n @keyframes printIn{from{opacity:.76}to{opacity:1}}\n}\n/* The adaptive dots keep a full hit target even on a narrow phone. */\n.wallPages{flex-direction:column;gap:9px;cursor:auto;padding:9px 4px 31px}\n.pageStrip,.pageProgress,.pageDots,.pageMarker{display:flex;align-items:center;justify-content:center}\n.pageStrip{gap:clamp(7px,3vw,24px)}\n.wallPages .pageStrip>button{border-radius:50%;height:44px;width:44px;flex:none}\n.wallPages .pageStrip>button.prevPage{border:1px solid #ffbfda73;color:#ffbfdc}\n.wallPages .pageStrip>button.nextPage{color:#32162a;background:#ffafcf;box-shadow:0 3px 10px #22091633}\n.wallPages .pageStrip>button:disabled{cursor:default;opacity:.34;box-shadow:none}\n.wallPages .pageStrip>button:not(:disabled):hover{color:#361524;background:#ffd5e6}\n.wallPages .pageStrip>button .ico{width:21px;height:21px}\n.wallPages .pageDots button{width:clamp(24px,7vw,33px);height:44px;border-radius:999px;background:none}\n.pagerDot:before{content:\"\";border-radius:999px;background:#f7d8e575;width:8px;height:8px}\n.pagerDot:hover:before{background:#ffebf5}\n.pagerDot[aria-current]:before{background:#ffafcf;width:19px;height:9px;box-shadow:0 0 12px #ffb4db3d}\n.pageProgress{gap:13px}\n.pageProgress .wallTop:before{content:\"\";height:13px;width:1px;background:#ffe6ed45;margin-right:5px}\n.wallPages .pageProgress small{font-size:14px;color:#e8c9da}\n.pageMarker{padding-top:15px;gap:11px;letter-spacing:.04em;font-size:14px;color:#fdd7e7;font-variant-numeric:tabular-nums}\n.pageMarker:before,.pageMarker:after{content:\"\";height:1px;width:37px;background:#ffe6ed40}\n#grid .pageMarker+.papergrid{padding-top:32px}\n#grid .papergrid:focus{outline:none}\n@media(max-width:340px){.pageStrip{gap:6px}}\n"],[674726,674832,"点开便签可以看完整的照片和留言。发现不合适的内容，请联系站长。','Open a note to read the full message and see the whole photo"],[675557,675557,"const knownFrames=new Map();\nfunction photoAttrs(url){return knownFrames.get(url)||''}\n"],[675749,675749," if(img.src.startsWith('blob:'))knownFrames.set(img.src,` data-frame=\"\u0024{img.dataset.frame}\" data-crop=\"\u0024{img.dataset.crop}\"`);\n"],[676003,676017,"No=1"],[677038,677052,"No=1"],[679743,679757,"No=1"],[680074,680223,"Render the fan's message first. The first visible prints start together,\n// with one small, bounded look-ahead for readers scrolling down the wall"],[680369,680645,"busyPhotos=new Set();\nlet epoch=0,photoFrame=0,later=0,skipUntil=0,lookAheadAt=0,lastY=scrollY"],[6
+          DIOR_JSON
+      - name: Prepare data 2
+        run: |
+          cat >> "$RUNNER_TEMP/dior-update.json" <<'DIOR_JSON'
+          80944,681150,"if(!photoFrame&&canPreview&&!document.hidden&&!modal.open)photoFrame=requestAnimationFrame(loadVisible);\n}\nfunction afterPause(ms){\n clearTimeout(later);\n later=setTimeout(queuePhotos,Math.ceil(ms)+1"],[681206,681870,"learTimeout(later);lastY=scrollY;skipUntil=0;\n lookAheadAt=performance.now()+180;\n queuePhotos();\n}\nfunction cardFor(n){\n return [...document.querySelectorAll('#grid .photoCard')].find(el=>el.dataset.id===n.id);"],[681914,682003,"cardFor(n"],[682032,682157,"ace=card.querySelector('.noteFace'),memo=face?.querySelector('.memo');\n if(!memo)return;\n img.className='snap developed"],[682240,682244,"memo.className='caption';\n card.querySelector('.noteSong').replaceWith(memo);\n fac"],[682629,682707,""],[682764,683181,"now.status!=='approved'||photoKey(now)!==key)return;\n  // Leave the signed, readable paper in place. Explicit opening may retry.\n  cardFor(now)?.classList.remove('awaitPhoto');"],[683261,683261," photoFrame=0;\n"],[683302,683651,"const time=performance.now();\n if(skipUntil>time){afterPause(skipUntil-time);return}\n const grid=\u0024('#grid .papergrid');\n if(!grid||!grid.querySelector('.awaitPhoto'))return;\n const narrow=navigator.connection?.saveData||/^(slow-)?2g\u0024/.test(navigator.connection?.effectiveType||'');\n const slots=narrow?2:innerWidth>=940?4:3;\n const visible=[],next=[];\n let lastRow=null;\n const rows=new Map();\n // Group grid siblings by their unrotated row, including already loaded and\n // text-only cards. A re-scan cannot advance the look-ahead beyond that row.\n for(const tile of grid.children){\n  const el=tile.querySelector('button.paper[data-a=\"read\"]');\n  if(!el)continue;\n  const r=el.getBoundingClientRect();\n  if(!r.width||!r.height||r.bottom<=0||r.right<=0||r.left>=innerWidth)continue;\n  const row=tile.offsetTop;\n  if(!rows.has(row))rows.set(row,[]);\n  if(r.top<innerHeight)lastRow=row;\n  if(el.classList.contains('photoCard'))rows.get(row).push(el);\n }\n if(lastRow===null)return;\n let below=false;\n for(const [row,cards] of rows){\n  if(below){next.push(...cards.slice(0,2));break}\n  visible.push(...cards);\n  below=row===lastRow;\n }\n function start(cards,max){\n  for(const el of cards){\n   if(busyPhotos.size>=max)return;\n   if(!el.classList.contains('awaitPhoto'))continue;\n   const n=byId(el.dataset.id);\n   if(!n||n.status!=='approved'||!hasPhoto(n))continue;\n   const key=photoKey(n);\n   if(busyPhotos.has(key))continue;\n   busyPhotos.add(key);showPhoto(n,key);\n  }\n }\n start(visible,slots);\n if(narrow||!next.length||busyPhotos.size>=slots)return;\n if(time<lookAheadAt){afterPause(lookAheadAt-time);return}\n start(next,Math.min(slots,2));\n}\nwindow.addEventListener('scroll',()=>{\n const now=performance.now(),distance=Math.abs(scrollY-lastY);\n lastY=scrollY;\n if(distance>Math.max(innerHeight*.23,115))skipUntil=now+90;\n lookAheadAt=now+135;queuePhotos()\n},{passive:true});\nwindow.addEventListener('resize"],[683786,683879,"if('ResizeObserver' in window)new ResizeObserver(queuePhotos).observe(\u0024('#grid'));\n\nfunction pageLabel(p,pages){\n return t('第 '+p+' / '+pages+' 页','Page '+p+' of '+pages);\n}\nfunction pageControls(have,pages){\n const back=`<button data-a=\"top\" class=\"wallTop\">↑ \u0024{t('回顶部','Back to top')}</button>`;\n if(pages===1)return `<div class=\"moreRow\"><small>\u0024{t(have+' 张便签',have+(have===1?' note':' notes'))}</small>\u0024{back}</div>`;\n const windowSize=Math.min(pages,8),from=Math.max(1,Math.min(pageNo-3,pages-windowSize+1));\n const dots=Array.from({length:windowSize},(_,i)=>{\n  const p=from+i,label=t('第 '+p+' 页','Page '+p);\n  return `<button class=\"pagerDot\" data-a=\"page\" data-page=\"\u0024{p}\" aria-label=\"\u0024{label}\" title=\"\u0024{label}\"\u0024{p===pageNo?' aria-current=\"page\"':''}></button>`;\n }).join('');\n const left=t('上一页','Previous page'),right=t('下一页','Next page');\n return `<div role=\"navigation\" class=\"moreRow wallPages\" aria-label=\"\u0024{t('留言分页','Note pages')}\">\n  <div class=\"pageStrip\">\n   <button class=\"prevPage\" data-a=\"page\" data-page=\"\u0024{pageNo-1}\" aria-label=\"\u0024{left}\" title=\"\u0024{left}\" \u0024{pageNo===1?'disabled':''}>\u0024{icon('prev')}</button>\n   <div class=\"pageDots\">\u0024{dots}</div>\n   <button class=\"nextPage\" data-a=\"page\" data-page=\"\u0024{pageNo+1}\" aria-label=\"\u0024{right}\" title=\"\u0024{right}\" \u0024{pageNo===pages?'disabled':''}>\u0024{icon('next')}</button>\n  </div>\n  <div cl
+          DIOR_JSON
+      - name: Prepare data 3
+        run: |
+          cat >> "$RUNNER_TEMP/dior-update.json" <<'DIOR_JSON'
+          ass=\"pageProgress\"><small>\u0024{pageLabel(pageNo,pages)}</small>\u0024{back}</div>\n </div>`;\n}\nfunction turnPage(to){\n if(!Number.isInteger(to)||to<1||to===pageNo||to>Math.ceil(displayed().length/pageSize))return;\n pageNo=to;\n drawGrid(true);\n}\n\nfunction drawGrid(navigate=false){\n const notes=displayed(),have=notes.length,pages=Math.max(1,Math.ceil(have/pageSize));\n pageNo=Math.min(pageNo,pages);\n const start=(pageNo-1)*pageSize,vis=notes.slice(start,start+pageSize)"],[684776,685161,"const grid=\u0024('#grid'),label=pageLabel(pageNo,pages);\n const marker=pageNo>1?`<div class=\"pageMarker\" aria-hidden=\"true\">\u0024{label}</div>`:'';\n grid.innerHTML=`\u0024{marker}<div class=\"wrap papergrid\" tabindex=\"-1\" role=\"group\" aria-label=\"\u0024{label}\">\u0024{body}</div>\u0024{have&&!loading&&!failed?pageControls(have,pages):''}`;\n if(navigate){\n  grid.scrollIntoView({block:'start',behavior:'instant'});\n  grid.querySelector('.papergrid').focus({preventScroll:true});\n }"],[691054,691282,"\u0024{photoAttrs(img)} data-photo=\"\u0024{esc(n.key)}\" src=\"\u0024{esc(img)}\" alt=\"\u0024{imageAlt(n)}\"><span class=\"caption\">\u0024{esc(caption)}</span>`:\n picture?`<span class=\"noteFace\"><span class=\"letterDate\">\u0024{esc(n.date.replaceAll('-','.'))}</span>\u0024{doodle('sun')}<span class=\"memo\">\u0024{esc(caption)}</span></span>\n <span class=\"noteSong\">\u0024{n.song?icon('song'):icon('heart')}<span>\u0024{esc(n.song||topics()[n.theme])}</span>"],[729209,729220,"&&filter!==-1){filter=-1;clearSearch()}"],[732555,732590,"page':turnPage(Number(b.dataset.page)"],[734741,734741,"clearSearch();"]]},"admin/index.html":{"before":"3f2dab812df00ceb2ccb48c743b104113832c92a1dab0fff41c3b7f1943f04c0","after":"dbda12a821237761f3d1783c45bd485a88a17a8727ec3f65571ddf2e42f33d08","edits":[[458,469,"534d8fdd40e"],[540,618,"534d8fdd40e#admin\">审核留言</a> · <a href=\"../wall.html?lang=en&amp;v=6534d8fdd40e"]]}}
+          DIOR_JSON
+      - name: Check file names and original and resulting hashes
+        run: |
+          python3 - <<'PY'
+
+          import base64,hashlib,json,os,re
+          from pathlib import Path
+          payload=json.loads((Path(os.environ['RUNNER_TEMP'])/'dior-update.json').read_text().replace('\n',''))
+          def check(c):
+              if not c:raise ValueError('Unexpected name, base version or content')
+          for f,item in payload.items():
+              p=Path(f)
+              check(not p.is_symlink() and not p.parent.is_symlink())
+              if f in ('archive.js','chronology.html','index.html','main.js','main.css','wall.html','admin/index.html'):
+                  old=p.read_bytes()
+                  check(hashlib.sha256(old).hexdigest()==item['before'])
+                  old=old.decode('utf-8')
+                  out=[]
+                  pos=0
+                  for a,b,s in item['edits']:
+                      check(pos<=a<=b<=len(old))
+                      out.extend([old[pos:a],s])
+                      pos=b
+                  data=(''.join(out)+old[pos:]).encode('utf-8')
+              else:
+                  check(re.fullmatch(r'img/[A-Za-z0-9_-]+\.jpg',f) and not p.exists())
+                  data=base64.b64decode(item['jpeg'], validate=True)
+                  check(data.startswith(b'\xff\xd8'))
+              check(hashlib.sha256(data).hexdigest()==item['after'])
+              p.write_bytes(data)
+              print('Verified',f)
+
+          PY
+          node --check main.js
+          node --check archive.js
+      - name: Commit verified public files only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- wall.html admin/index.html
+          git diff --cached --check
+          git commit -m 'Show real fan notes until prints decode and prepare the next row'
+          git push origin HEAD:main
