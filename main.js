@@ -501,7 +501,7 @@ function search(){
 }
 function credits(){
  modal('关于这份档案',`<div class="reading"><h3>听见大颖</h3><div class="archiveMaker">网站制作 <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>非官方歌迷站，整理至 2026 年 12 月 25 日。本站收录 ${events.length} 条公开记录、${order.length} 首曲目和 ${videos.length} 条本人频道影像。来源包括她公开的自述、节目、音乐平台、主办方及媒体采访。</p>
+ <p>非官方歌迷站，整理至 2026 年 12 月 26 日。本站收录 ${events.length} 条公开记录、${order.length} 首曲目和 ${videos.length} 条本人频道影像。时光轴附有 ${new Set(events.flatMap(e=>e.sources.map(s=>s.url))).size} 个来源链接，涵盖大颖本人的分享、节目、音乐平台、主办方及媒体采访。</p>
  <p>约 2012 年来自她的回忆。加入频道、上传影像和正式发歌分别记载。没有具体日期的事情只写到年或月。采访、回忆和预告按页面提示阅读，平台之间可能存在时区差异。未公开、已删除或未能核实的发帖可能没有收录。</p>
  <div class="links">${link('大颖本人频道','https://www.youtube.com/@Diorlying/about') }${link('NUYOU 专访','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('《访问》人物特写','https://theinterview.asia/topic/217837/')}</div>
  <h3>音乐与影像</h3><p>试听和唱片封面由 Apple Music 或 Spotify 提供。现场、翻唱和合作也可通过 YouTube 观看，歌迷录像单独标记。试听需要网络，曲目可用性因地区而异。巡演照片按场次或城市标注，个别城市配有演出海报。主办方供图选自官方相册及明确署名的媒体图集。歌手、工作室与 CK Star 发布的原片可以在各场详情中打开。Instagram 手记收录了主页上的 1,327 篇个人账号帖文、18 篇合作帖，以及一篇由当年报道保留入口的合唱。核对时主页显示 1,346 篇，逐项取到的不同链接为 1,345 条。另收的合唱是否对应差额，尚无法确认。部分原帖只能查看链接，配图、视频与正文仍可能有遗漏。点击详情内的照片可放大并查看出处。早期经历如无当年录像，会标明回顾时间，或配上相关作品和活动海报。视频封面连接到发布者的原片，个别平台可能需要登录。吉隆坡演唱会首夜组图由 CK Star Entertainment 提供。作品与影像版权归原权利人。</p>
@@ -1111,7 +1111,7 @@ function search(){
 }
 function credits(){
  modal('About the archive',`<div class="reading"><h3>Listen to DIOR</h3><div class="archiveMaker">Site by <a class="creatorLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></div>
- <p>An unofficial fan site updated on 25 December 2026. Explore ${events.length} events, ${order.length} tracks and ${videos.length} videos from DIOR’s channel. Sources include her posts, broadcasts, music services, promoters and interviews.</p>
+ <p>An unofficial fan site updated on 26 December 2026. Explore ${events.length} events, ${order.length} tracks and ${videos.length} videos from DIOR’s channel. The timeline links to ${new Set(events.flatMap(e=>e.sources.map(s=>s.url))).size} sources, including her posts, broadcasts, music services, promoters and interviews.</p>
  <p>Early dates such as 2012 are estimates based on DIOR’s recollections. Channel registrations, uploads and releases have separate entries. Approximate dates are shown by year or month. Announcements, interviews and later accounts are labelled. Time zones can affect dates. Private, deleted or unverified posts may be absent.</p>
  <div class="links">${link('DIOR’s channel','https://www.youtube.com/@Diorlying/about') }${link('NUYOU interview','https://www.nuyou.com.sg/celebs/exclusive-interview-diorlying-kampung-girl-ordinary-tour-singapore')}${link('The Interview profile','https://theinterview.asia/topic/217837/')}</div>
  <h3>Music and images</h3><p>Apple Music and Spotify provide artwork and previews. YouTube performances, including fan recordings, are labelled separately. Previews require an internet connection and vary by region. Song titles match the Chinese edition. Quotes are translated into English. Tour images are grouped by show or city, with posters for some stops. Promoter images come from official albums and credited press galleries. Open a show for clips from DIOR, her studio and CK Star. The Instagram journal contains 1,327 personal posts, 18 collaborations and one duet found in a news report. The profile showed 1,346 posts but only 1,345 distinct links could be checked there. It is unclear whether the duet explains the difference. Some entries have only a link. Photos, video and text may be incomplete. Tap an image for its credit. Early events may use later interviews or related artwork. Videos open at their original source and may require sign-in. CK Star Entertainment supplied the opening-night photos from Kuala Lumpur. All works and images belong to their respective rights holders.</p>
@@ -1527,3 +1527,264 @@ function musicLibrary({songs,events,order,modal,$,all,link,ic,esc,date,smallEven
  bulletin();
  return {shelf,historyFor,savedSong,descriptors,isVideo,isCurrentVideo,showVideo,draw,deck,queue,latest,songPage,label,service,advance,audioOnly:()=>previewMode,audioShuffle};
 }
+
+;
+/* Local calendar in the archive's existing timeline. No account, tracking or network API. */
+(() => {
+  'use strict';
+  const site = document.getElementById('site');
+  if (!site || typeof library === 'undefined') return;
+
+  const key = 'hearDior.firstDay.v1';
+  const kl = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  const today = () => kl.format(new Date());
+  const dateNumber = iso => Date.parse(iso + 'T00:00:00Z') / 86400000;
+  function valid(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso) && Number.isFinite(dateNumber(iso))
+      && new Date(iso + 'T00:00:00Z').toISOString().startsWith(iso);
+  }
+  const birthday = '1999-02-26';
+  const allowed = (iso, day) => valid(iso) && iso >= birthday && iso <= day;
+  let first = '';
+  try { first = localStorage.getItem(key) || ''; } catch {}
+  let persisted = true;
+  function remember(iso) {
+    first = iso;
+    try {
+      if (iso) localStorage.setItem(key, iso);
+      else localStorage.removeItem(key);
+      persisted = true;
+    } catch { persisted = false; }
+  }
+  function untilBirthday(day) {
+    const year = Number(day.slice(0, 4)) + (day.slice(5) > '02-26' ? 1 : 0);
+    return dateNumber(year + '-02-26') - dateNumber(day);
+  }
+  // Only fully dated events from previous years qualify. Check adjacent years for New Year.
+  function anniversaries(events, day) {
+    const year = Number(day.slice(0, 4)), stamp = dateNumber(day);
+    let best = Infinity, matches = [];
+    for (const e of events) {
+      if (!valid(e.date) || +e.date.slice(0, 4) >= year) continue;
+      const gap = Math.min(...[year - 1, year, year + 1]
+        .map(y => y + e.date.slice(4)).filter(valid)
+        .map(candidate => Math.abs(dateNumber(candidate) - stamp)));
+      if (gap < best) { best = gap; matches = []; }
+      if (gap === best) matches.push(e);
+    }
+    return { exact: best === 0, matches: matches.sort((a, b) => b.date.localeCompare(a.date)) };
+  }
+  const glyph = {
+    arrow: 'M5 12h14m-6-6 6 6-6 6',
+    turn: 'M17 4h3v5M20 8a8.5 8.5 0 1 0 .2 7',
+    cake: 'M2 20h20M4 20v-8q0-2 2-2h12q2 0 2 2v8M4 14q2 2.5 4 0 2-2.5 4 0 2 2.5 4 0 2-2.5 4 0M12 10V7M12 5q-1.5-1.5.5-3.5Q14 4 12 5Z',
+    sun: 'M6 12a6 6 0 1 1 12 0a6 6 0 1 1-12 0M10 11v.4m4-.4v.4m-4.3 2.2q2.3 2.2 4.6 0M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5',
+    close: 'm5 5 14 14M5 19 19 5',
+    download: 'M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4'
+  };
+  const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" class="diaryIcon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[name]}"/></svg>`;
+  const num = n => n.toLocaleString('en-US');
+  const fmt = iso => iso.replaceAll('-', '.');
+  const lang = () => document.documentElement.lang === 'en' ? 'en' : 'zh';
+  let activeDate, activeStory;
+
+  function mount() {
+    const pivot = site.querySelector('#historyBody');
+    if (!pivot || site.querySelector('#diary')) return;
+    const locale = lang();
+    const t = (zh, en) => locale === 'en' ? en : zh;
+    const {events, songs} = library[locale];
+    const el = document.createElement('div');
+    el.id = 'diary';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', t('小太阳日历', 'Little Suns’ calendar'));
+    el.innerHTML = `<div class="diaryArchive">
+      <button type="button" class="diaryStory">
+        <span class="diaryPrint"><img alt="" loading="lazy" decoding="async"></span>
+        <span class="diaryText">
+          <span class="diaryTag">${t('那年的今天','On this day')}</span>
+          <strong></strong>
+          <span class="diaryMeta"><time></time><small></small>${icon('arrow')}</span>
+        </span>
+      </button>
+      <button type="button" class="diaryTurn" title="${t('另一段回忆','Another memory')}" aria-label="${t('另一段回忆','Another memory')}">${icon('turn')}</button>
+    </div>
+    <div class="diaryDates">
+      <button type="button" class="diaryMine" aria-haspopup="dialog">
+        ${icon('sun')}<span class="diaryTag">${t('认识大颖第几天','My days with DIOR')}</span>
+        <span class="diaryValue" aria-live="polite"></span>
+      </button>
+      <button type="button" class="diaryBirthday" data-event="feb26">
+        ${icon('cake')}<span class="diaryTag">${t('大颖生日 · 2 月 26 日','DIOR’s birthday · 26 Feb')}</span>
+        <span class="diaryValue"></span>
+      </button>
+    </div>`;
+    pivot.before(el);
+    const $ = s => el.querySelector(s);
+    const story = $('.diaryStory'), turn = $('.diaryTurn'), mine = $('.diaryMine');
+    const dialog = document.createElement('dialog');
+    dialog.className = 'diaryDialog';
+    dialog.setAttribute('aria-labelledby','diaryTitle');
+    el.append(dialog);
+    const label = days => t(`第 <b>${num(days)}</b> 天`,`Day <b>${num(days)}</b>`);
+    function updateFirst(day) {
+      const stored = allowed(first, day);
+      const n = stored ? dateNumber(day) - dateNumber(first) + 1 : 0;
+      $('.diaryMine .diaryValue').innerHTML = stored ? label(n) : t('记下那一天','Set my date') + icon('arrow');
+      mine.title = stored ? t('打开纪念票','View keepsake') : t('选择第一次认识大颖的日期','When did you discover DIOR?');
+    }
+
+    function paint(day) {
+      if (day !== activeDate) activeStory = null;
+      activeDate = day;
+      const n = untilBirthday(day);
+      $('.diaryBirthday .diaryValue').innerHTML = n === 0 ? t('生日快乐！','Happy birthday!')
+        : t(`还有 <b>${n}</b> 天`, `<b>${n}</b> ${n === 1 ? 'day' : 'days'} to go`);
+      updateFirst(day);
+      const {exact, matches} = anniversaries(events, day);
+      $('.diaryArchive').hidden = !matches.length;
+      turn.hidden = matches.length < 2;
+      if (!matches.length) return;
+      let cursor = Math.max(0, matches.findIndex(e => e.id === activeStory));
+      function showStory() {
+        const e = matches[cursor];
+        activeStory = e.id;
+        const img = $('.diaryPrint img');
+        const photo = e.photos?.[0]?.key || e.clips?.[0]?.key || songs[e.song]?.img;
+        img.hidden = !photo;
+        img.onerror = () => { img.hidden = true; };
+        if (photo) img.src = 'img/' + photo + '.jpg';
+        story.dataset.event = e.id;
+        $('.diaryText strong').textContent = e.title;
+        $('.diaryMeta time').dateTime = e.date;
+        $('.diaryMeta time').textContent = fmt(e.date);
+        $('.diaryMeta small').textContent = exact ? t('当天回忆','Anniversary') : t('相近日期','Nearby date');
+        story.title = exact ? t('读当天的故事','Read this story') : t('往年今天暂无记录，翻到最接近的日期。','No entry on this day yet. Here’s the closest date in the archive.');
+      }
+      turn.onclick = () => { cursor = (cursor + 1) % matches.length; showStory(); };
+      showStory();
+    }
+    paint(today());
+
+    // A single dialog keeps the date picker and the private souvenir off the main page.
+    function openDay(edit = false) {
+      const day = today();
+      const saved = allowed(first, day);
+      const view = saved && !edit;
+      const title = view ? t('我的纪念票','My keepsake') : t('哪一天认识了大颖？','When did you discover DIOR?');
+      const hint = persisted
+        ? t('认识的当天算第 1 天。日期只保存在当前浏览器。', 'Your first day counts as day 1. The date stays in this browser.')
+        : t('浏览器关闭了本地存储，日期只能暂记在这一页。','Storage is unavailable. Your date will only last until you leave this page.');
+      dialog.innerHTML = `<div class="diaryHead"><h2 id="diaryTitle">${title}</h2>
+        <button type="button" class="diaryClose" aria-label="${t('关闭','Close')}">${icon('close')}</button></div>
+        <div class="diaryInner">${view ?
+          `<div class="diaryCard">${ticket(first,day,t)}</div>
+           <p>${hint}</p><div class="diaryButtons">
+           <button type="button" class="diaryEdit">${t('更改日期','Edit date')}</button>
+           <a class="diarySave" download="Listen-to-DIOR-${day}.png" aria-disabled="true" role="link" tabindex="0">${icon('download')}${t('保存纪念票','Save ticket')}</a>
+           </div><span class="diaryError" role="status"></span>` :
+          `<form class="diaryForm" novalidate>
+           <label for="diaryDate">${t('第一次听见她的歌，或第一次看到她的那天。','The day you first heard her sing or saw her on screen.')}</label>
+           <input type="date" id="diaryDate" required min="${birthday}" max="${day}" value="${saved ? first : ''}" aria-describedby="diaryHelp diaryProblem">
+           <span class="diaryError" id="diaryProblem" role="alert"></span>
+           <p id="diaryHelp">${hint}</p>
+           <div class="diaryButtons">${saved ? `<button type="button" class="diaryClear">${t('忘记日期','Forget date')}</button>` : ''}
+           <button type="submit" class="diarySave">${t('生成纪念票','Make my ticket')}${icon('arrow')}</button></div></form>`}
+        </div>`;
+      if (!dialog.open) dialog.showModal();
+      $('.diaryClose').onclick = () => dialog.close();
+      if (view) {
+        $('.diaryEdit').onclick = () => openDay(true);
+        const link = $('.diarySave');
+        exportTicket($('.diaryCard svg')).then(url => {
+          if (!link.isConnected) return;
+          link.href = url;
+          link.removeAttribute('aria-disabled');
+        }).catch(() => {
+          if (!link.isConnected) return;
+          $('.diaryError').textContent = t('无法下载，请截屏保存纪念票。','Download unavailable. Take a screenshot to keep your ticket.');
+        });
+        $('.diarySave').focus({preventScroll:true});
+      } else {
+        const date = $('#diaryDate');
+        date.focus({preventScroll:true});
+        date.oninput = () => { date.removeAttribute('aria-invalid'); $('#diaryProblem').textContent = ''; };
+        if (saved) $('.diaryClear').onclick = () => { remember(''); updateFirst(today()); dialog.close(); };
+        $('.diaryForm').onsubmit = ev => {
+          ev.preventDefault();
+          if (!allowed(date.value, today())) {
+            date.setAttribute('aria-invalid','true');
+            $('#diaryProblem').textContent = t('请选择 1999 年 2 月 26 日至今天的日期。','Choose a date between 26 Feb 1999 and today.');
+            date.focus();
+            return;
+          }
+          remember(date.value);
+          updateFirst(today());
+          openDay();
+        };
+      }
+    }
+    mine.onclick = () => openDay();
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+    dialog.addEventListener('keydown', e => e.stopPropagation());
+    dialog.addEventListener('close', () => { dialog.replaceChildren(); });
+    el.syncDiary = () => {
+      const d = today();
+      if (activeDate !== d) {
+        paint(d);
+        if (dialog.open && !$('#diaryDate')) openDay();
+        if ($('#diaryDate')) $('#diaryDate').max = d;
+      } else updateFirst(d);
+    };
+  }
+
+  function ticket(start, day, t) {
+    const days = dateNumber(day) - dateNumber(start) + 1;
+    const face = 'Georgia, Songti SC, STSong, serif';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="570" viewBox="0 0 960 570" role="img"
+      aria-label="${t('认识大颖第 '+days+' 天','Day '+days+' with DIOR')} · ${fmt(start)} – ${fmt(day)}">
+      <defs><linearGradient id="ddRose" x2=".85" y2="1"><stop stop-color="#fff1e0"/><stop offset="1" stop-color="#ffb7d5"/></linearGradient></defs>
+      <path d="M30 0H930Q960 0 960 30V378A29 29 0 0 0 960 436V540Q960 570 930 570H30Q0 570 0 540V436A29 29 0 0 0 0 378V30Q0 0 30 0Z" fill="url(#ddRose)"/>
+      <path d="M34 407H926" stroke="#99546e" stroke-opacity=".56" stroke-width="2" stroke-dasharray="9 10"/>
+      <g font-family="Arial, sans-serif" fill="#451d36">
+       <text x="62" y="75" font-size="25" letter-spacing="5">LISTEN TO DIOR</text>
+       <text x="899" y="75" font-size="25" text-anchor="end" letter-spacing="3">${fmt(day)}</text>
+       <g transform="translate(716 145) scale(6.8) rotate(-10 12 12)" stroke="#ae4464" stroke-width="1" fill="none" stroke-linecap="round"><path d="${glyph.sun}"/></g>
+       <text x="62" y="163" font-family="${face}" font-size="46">${t('认识大颖的第','I’ve been a Little Sun for')}</text>
+       <text x="51" y="339" font-family="Georgia,serif" font-size="${days >= 10000 ? 149 : 169}">${num(days)}<tspan dx="21" font-family="${face}" font-size="55">${t('天',days===1?'day':'days')}</tspan></text>
+       <text x="62" y="497" font-size="31">${t('从','Since')} ${fmt(start)} ${t('开始','')}</text>
+       <text x="899" y="497" font-family="${face}" font-size="34" text-anchor="end">${t('小太阳纪念票','Little Sun’s ticket')}</text>
+      </g></svg>`;
+  }
+  async function exportTicket(svg) {
+    const image = new Image();
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1140;
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  }
+  // main.js replaces the #site children when switching language. Observe only direct children.
+  mount();
+  new MutationObserver(mount).observe(site, {childList:true});
+  function refresh() { site.querySelector('#diary')?.syncDiary(); }
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  window.addEventListener('storage', e => {
+    if (e.key === key || !e.key) { first = e.newValue || ''; refresh(); }
+  });
+  function midnight() {
+    const now = new Date();
+    const next = Date.parse(today() + 'T00:00:00+08:00') + 86400000;
+    setTimeout(() => { refresh(); midnight(); }, Math.max(1000, next - now + 100));
+  }
+  midnight();
+})();
