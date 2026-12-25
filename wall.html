@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0e19">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-eiG3k5lD2QCh75VtabrXNYtWWNWqbnMpOD5M320FJM0=' 'sha256-0kYePx8Q2VXuDgOCD4V4rA24/7YawJ1tPrbI+8qbPoY=' 'sha256-1g0WT7YodzdZUvXCH8HUu4k87wkHWHowEB3wG5wXDaA=' 'sha256-b1KjyeBcTV7SSZoGRgKyNas2QSkGT/J0d9XMt7ohlRA=' 'sha256-oISkHUb5ShxhtR0mrCwfztyemJSbB15IHniTI+fSJq8=' https://www.googletagmanager.com; font-src data:; img-src data: blob: https://sgkmcgadyhbfiqhohqhj.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; connect-src https://sgkmcgadyhbfiqhohqhj.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-eiG3k5lD2QCh75VtabrXNYtWWNWqbnMpOD5M320FJM0=' 'sha256-0kYePx8Q2VXuDgOCD4V4rA24/7YawJ1tPrbI+8qbPoY=' 'sha256-1g0WT7YodzdZUvXCH8HUu4k87wkHWHowEB3wG5wXDaA=' 'sha256-7N6YCQ8eT+81K5+K1TdKrszkhZC/y9bbviwCm1W9Ocg=' 'sha256-oISkHUb5ShxhtR0mrCwfztyemJSbB15IHniTI+fSJq8=' https://www.googletagmanager.com; font-src data:; img-src data: blob: https://sgkmcgadyhbfiqhohqhj.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; connect-src https://sgkmcgadyhbfiqhohqhj.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>小太阳的留言墙 · 听见大颖</title>
 <style>@font-face{font-family:Signature;src:url(data:font/ttf;base64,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)}
@@ -465,13 +465,65 @@ dialog #notice{position:sticky;top:0;right:0;justify-content:space-between;margi
 
 .refine .mobileSync{display:none}
 @media(max-width:660px){.refine .mobileSync{display:inline-flex;gap:6px;justify-content:center}}
-/* Keep the original full-width 3:4 and 4:3 prints under the paper tape. */
+/* A signed letter fills the same space as the developing portrait. */
 .photoCard .fasten{height:9cqw;top:-5cqw}
-.photoCard .photoPrint{display:grid;place-items:center;aspect-ratio:3/4;flex:none;color:#af898d;background:linear-gradient(145deg,#f7ebe4,#eee4d7)}
-.photoCard .photoPrint svg{width:15%;height:auto;opacity:.7}
+.photoCard .noteFace{
+ display:flex;position:relative;flex-direction:column;align-items:stretch;
+ justify-content:center;flex:none;aspect-ratio:3/4;width:100%;min-width:0;
+ padding:14% 9% 12%;isolation:isolate;overflow:hidden;
+ background:linear-gradient(145deg,#fff4,transparent 65%),linear-gradient(var(--paper),var(--fade));
+ box-shadow:inset 0 0 0 1px #431f3310;
+}
+.photoCard .noteFace:before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:repeating-linear-gradient(transparent 0,transparent calc(12cqw - 1px),#87506615 calc(12cqw - 1px),#87506615 12cqw);
+}
+.photoCard .noteFace .memo{line-height:1.5;font-size:7.5cqw;-webkit-line-clamp:6}
+:lang(en) .photoCard .noteFace .memo{font-size:8cqw;line-height:1.4}
+.photoCard .letterDate{position:absolute;top:6%;left:9%;font:600 4.4cqw/1.4 var(--ui);letter-spacing:.09em;opacity:.74}
+.photoCard .noteFace .drawing{position:absolute;top:4%;right:6%;width:16%;transform:rotate(8deg);opacity:.87}
+.photoCard .noteSong{
+ display:flex;align-items:center;min-width:0;gap:1.8cqw;white-space:nowrap;
+ margin:5% 3% 0;font:500 5.45cqw/1.78 var(--hand);color:#754e61
+}
+.photoCard .noteSong .ico{flex:none;width:5.8cqw;height:5.8cqw}
+.noteSong>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .photoCard .snap[data-frame=landscape]+.caption{-webkit-line-clamp:3}
 .photoCard.polaroid .sig{margin-top:auto;padding-top:2.5cqw}
-@media(max-width:455px){.photoCard.polaroid .sig{padding-top:4cqw}}
+@media(max-width:455px){
+ .photoCard.polaroid .sig{padding-top:4cqw}
+ .photoCard .noteFace .memo{font-size:max(8.05cqw,13px);-webkit-line-clamp:5}
+ :lang(en) .photoCard .noteFace .memo{font-size:max(8.85cqw,14px)}
+ .photoCard .letterDate{font-size:max(5.4cqw,9px)}
+ .photoCard .noteSong{font-size:max(6.4cqw,11px);line-height:1.6}
+}
+@media(prefers-reduced-motion:no-preference){
+ .photoCard .developed{animation:printIn .24s ease-out both}
+ @keyframes printIn{from{opacity:.76}to{opacity:1}}
+}
+/* The adaptive dots keep a full hit target even on a narrow phone. */
+.wallPages{flex-direction:column;gap:9px;cursor:auto;padding:9px 4px 31px}
+.pageStrip,.pageProgress,.pageDots,.pageMarker{display:flex;align-items:center;justify-content:center}
+.pageStrip{gap:clamp(7px,3vw,24px)}
+.wallPages .pageStrip>button{border-radius:50%;height:44px;width:44px;flex:none}
+.wallPages .pageStrip>button.prevPage{border:1px solid #ffbfda73;color:#ffbfdc}
+.wallPages .pageStrip>button.nextPage{color:#32162a;background:#ffafcf;box-shadow:0 3px 10px #22091633}
+.wallPages .pageStrip>button:disabled{cursor:default;opacity:.34;box-shadow:none}
+.wallPages .pageStrip>button:not(:disabled):hover{color:#361524;background:#ffd5e6}
+.wallPages .pageStrip>button .ico{width:21px;height:21px}
+.wallPages .pageDots button{width:clamp(24px,7vw,33px);height:44px;border-radius:999px;background:none}
+.pagerDot:before{content:"";border-radius:999px;background:#f7d8e575;width:8px;height:8px}
+.pagerDot:hover:before{background:#ffebf5}
+.pagerDot[aria-current]:before{background:#ffafcf;width:19px;height:9px;box-shadow:0 0 12px #ffb4db3d}
+.pageProgress{gap:13px}
+.pageProgress .wallTop:before{content:"";height:13px;width:1px;background:#ffe6ed45;margin-right:5px}
+.wallPages .pageProgress small{font-size:14px;color:#e8c9da}
+.pageMarker{padding-top:15px;gap:11px;letter-spacing:.04em;font-size:14px;color:#fdd7e7;font-variant-numeric:tabular-nums}
+.pageMarker:before,.pageMarker:after{content:"";height:1px;width:37px;background:#ffe6ed40}
+#grid .pageMarker+.papergrid{padding-top:32px}
+#grid .papergrid:focus{outline:none}
+@media(max-width:340px){.pageStrip{gap:6px}}
+
 </style>
 </head>
 <body>
@@ -1174,22 +1226,25 @@ function render(){
  $('#intro').innerHTML=`<div class="hero"><div class="eyebrow"><i></i> ${t('LITTLE SUNS’ MESSAGE WALL','A NOTE FOR DIOR')} <i></i></div>
  <h1>${doodle('sun')}${t('小太阳的<em>留言墙</em>','Little Suns’ <em>Wall</em>')}${doodle('heart')}</h1>
  <button data-a="chart" class="chartLink">${icon('song')}${t('小太阳最喜欢的歌','Little Suns’ favourite songs')} ${icon('arrow')}</button></div>`;
- $('#foot').innerHTML=`<div class="wrap"><p class="footlinks"><a href="${goHome()}">${icon('prev')}${t('回到首页','Home')}</a>${sample?`<button data-a="restart">${t('重置测试数据','Reset demo')}</button>`:''}</p><p>${sample?t('本机演示 · 示例便签为虚构内容，测试不会发布。','On-device demo · Sample notes are fictional. Nothing is published.'):t('墙上先显示缩略图，点开照片便签再加载大图。发现不合适的内容，请联系站长。','Photos appear as previews. Open a photo note to load the full image. Please contact the moderator about unsuitable posts.')}<br>${modeText()}</p><p>${t('网站制作','Made by')} <a target="_blank" rel="noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></p></div>`;
+ $('#foot').innerHTML=`<div class="wrap"><p class="footlinks"><a href="${goHome()}">${icon('prev')}${t('回到首页','Home')}</a>${sample?`<button data-a="restart">${t('重置测试数据','Reset demo')}</button>`:''}</p><p>${sample?t('本机演示 · 示例便签为虚构内容，测试不会发布。','On-device demo · Sample notes are fictional. Nothing is published.'):t('点开便签可以看完整的照片和留言。发现不合适的内容，请联系站长。','Open a note to read the full message and see the whole photo. Please contact the moderator about unsuitable posts.')}<br>${modeText()}</p><p>${t('网站制作','Made by')} <a target="_blank" rel="noreferrer" href="https://www.instagram.com/xiaojing_0919?utm_source=ig_web_button_share_sheet&amp;cnvx=ZDNlZDc0MzIxNw==">@xiaojing_0919</a></p></div>`;
  board()
 }
 function modeText(){return sample?t('本机测试，不会发布到网站。可从右上角体验站长审核。','Local test only. Try the moderator view at the top right.'):t('便签和照片将保存到云端。请勿填写联系方式，可在原浏览器的「我的便签」编辑或撤回。','Notes and photos are stored online. Leave out contact details. Edit or withdraw in My notes on this browser.')}
 // The wall is redrawn on filter and language changes. Read each decoded
 // photo's orientation without storing a crop or changing the uploaded file.
+const knownFrames=new Map();
+function photoAttrs(url){return knownFrames.get(url)||''}
 function framePhoto(img){
  const {naturalWidth:w,naturalHeight:h}=img;
  img.dataset.frame=w>h?'landscape':w===h?'square':'portrait';
  img.dataset.crop=String(Math.max(w,h)*3>Math.min(w,h)*4);
+ if(img.src.startsWith('blob:'))knownFrames.set(img.src,` data-frame="${img.dataset.frame}" data-crop="${img.dataset.crop}"`);
 }
 $('#grid').addEventListener('load',({target:img})=>{if(img.matches('img.snap'))framePhoto(img)},true);
 // One inexpensive text index supports sorting, search, favourites and the song chart.
 const sample=!!window.wallPreview;
 const pageSize=20;
-let pageLimit=pageSize, qText='', cityChoice='', photosOnly=false, sortChoice='new', mix=[], panelOpen=false, songFilter='';
+let pageNo=1, qText='', cityChoice='', photosOnly=false, sortChoice='new', mix=[], panelOpen=false, songFilter='';
 let photoInbox=null, badgeData=null, lastNotice='', previewLimit=12;
 const hasPhoto=n=>!!(n.hasPhoto||n.image||n.key);
 const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().trim();
@@ -1207,7 +1262,7 @@ function displayed(){
  }
  return a;
 }
-function clearSearch(){qText=cityChoice=songFilter='';photosOnly=false;pageLimit=pageSize}
+function clearSearch(){qText=cityChoice=songFilter='';photosOnly=false;pageNo=1}
 function reshuffle(){
  mix=group('approved').map(n=>n.id);
  for(let i=mix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mix[i],mix[j]]=[mix[j],mix[i]]}
@@ -1228,23 +1283,18 @@ function ribbon(){
  <button class="mobileSync" data-a="sync">${icon('restore')}${t('刷新','Refresh')}</button><button data-a="resetFilter">${t('重置','Reset')}</button></div>
  ${archive?`<div class="wrap seasonal">${icon('snow')}<span>${t('2026 圣诞回忆','Christmas 2026')} <small>${t('已收好这一季的祝福，随时可以回来读。','This collection is closed to new notes. Read it anytime.')}</small></span>${sample?`<button data-a="reel">${t('看纪念短片','Watch the Reel')} ↗</button>`:''}</div>`:''}
  <div class="wrap matchLine" aria-live="polite"></div>`;
- const adjust=()=>{pageLimit=pageSize;drawGrid()};
+ const adjust=()=>{pageNo=1;drawGrid()};
  $('#wallQuery').oninput=e=>{qText=e.target.value;adjust()};
  $('#wallCity').onchange=e=>{cityChoice=e.target.value;adjust()};
  $('#wallOrder').onchange=e=>{sortChoice=e.target.value;if(sortChoice==='mix')reshuffle();adjust()};
  $('#withPhotos').onchange=e=>{photosOnly=e.target.checked;adjust()};
 }
-// A card and its reader share the same authorized photograph. No off-screen
-// prefetch, tiny placeholder photo, persistent copy, or background polling.
+// Render the fan's message first. The first visible prints start together,
+// with one small, bounded look-ahead for readers scrolling down the wall.
 const canPreview=typeof cloud?.photo==='function';
 const photoKey=n=>JSON.stringify([n.id,n.revision,n.path,n.status]);
-const opening=new Map(),inFrame=new Set(),busyPhotos=new Set();
-let watch,renderTick,observingFallback=false,epoch=0;
-const inView=el=>{
- if(!el.isConnected)return false;
- const r=el.getBoundingClientRect();
- return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth
-};
+const opening=new Map(),busyPhotos=new Set();
+let epoch=0,photoFrame=0,later=0,skipUntil=0,lookAheadAt=0,lastY=scrollY;
 function openPhoto(n){
  if(n.image)return Promise.resolve(n.image);
  const key=photoKey(n);
@@ -1255,44 +1305,31 @@ function openPhoto(n){
  return opening.get(key);
 }
 function queuePhotos(){
- clearTimeout(renderTick);
- if(!canPreview||document.hidden||modal.open||!inFrame.size)return;
- // A short pause skips cards which only cross the screen during a swipe.
- renderTick=setTimeout(loadVisible,115);
+ if(!photoFrame&&canPreview&&!document.hidden&&!modal.open)photoFrame=requestAnimationFrame(loadVisible);
+}
+function afterPause(ms){
+ clearTimeout(later);
+ later=setTimeout(queuePhotos,Math.ceil(ms)+1);
 }
 function observeCards(){
  if(!canPreview)return;
- const grid=$('#grid');
- watch?.disconnect();inFrame.clear();
- const targets=grid.querySelectorAll('button.photoCard.awaitPhoto');
- if('IntersectionObserver' in window){
-  watch=new IntersectionObserver((entries,observer)=>{
-   if(observer!==watch)return;
-   for(const {target,isIntersecting} of entries){
-    if(isIntersecting&&target.isConnected)inFrame.add(target);
-    else inFrame.delete(target);
-   }
-   queuePhotos()
-  });
-  for(const el of targets)watch.observe(el);
- }else{
-  for(const el of targets)inFrame.add(el);
-  if(!observingFallback){
-   window.addEventListener('resize',queuePhotos,{passive:true});
-   observingFallback=true;
-  }
-  queuePhotos()
- }
+ clearTimeout(later);lastY=scrollY;skipUntil=0;
+ lookAheadAt=performance.now()+180;
+ queuePhotos();
+}
+function cardFor(n){
+ return [...document.querySelectorAll('#grid .photoCard')].find(el=>el.dataset.id===n.id);
 }
 function attachPhoto(n,img){
- const card=[...document.querySelectorAll('#grid .photoCard.awaitPhoto')].find(c=>c.dataset.id===n.id);
+ const card=cardFor(n);
  if(!card)return;
- const frame=card.querySelector('.photoPrint');
- if(!frame)return;
- inFrame.delete(card);watch?.unobserve(card);
- img.className='snap';img.draggable=false;img.alt=t('留言附图','Photo with this note');
+ const face=card.querySelector('.noteFace'),memo=face?.querySelector('.memo');
+ if(!memo)return;
+ img.className='snap developed';img.draggable=false;img.alt=t('留言附图','Photo with this note');
  framePhoto(img);
- frame.replaceWith(img);card.classList.remove('awaitPhoto');
+ memo.className='caption';
+ card.querySelector('.noteSong').replaceWith(memo);
+ face.replaceWith(img);card.classList.remove('awaitPhoto');
 }
 async function showPhoto(n,key){
  const requestEpoch=epoch;
@@ -1303,46 +1340,115 @@ async function showPhoto(n,key){
   if(!now||requestEpoch!==epoch||now.status!=='approved'||!hasPhoto(now)||photoKey(now)!==key)return;
   now.image=url;attachPhoto(now,img);
  }catch{
-  // No retry loop on a missing or restricted photo. The note stays readable.
   const now=byId(n.id);
-  if(!now||requestEpoch!==epoch||photoKey(now)!==key)return;
-  const btn=[...document.querySelectorAll('#grid .photoCard.awaitPhoto')].find(c=>c.dataset.id===n.id);
-  if(btn){
-   inFrame.delete(btn);watch?.unobserve(btn);
-   btn.querySelector('.photoPrint')?.remove();
-   btn.classList.remove('photoCard','awaitPhoto','polaroid');
-   btn.classList.add('sticky');
-   const caption=btn.querySelector('.caption');if(caption)caption.className='memo';
-  }
+  if(!now||requestEpoch!==epoch||now.status!=='approved'||photoKey(now)!==key)return;
+  // Leave the signed, readable paper in place. Explicit opening may retry.
+  cardFor(now)?.classList.remove('awaitPhoto');
  }finally{
   busyPhotos.delete(key);queuePhotos()
  }
 }
 function loadVisible(){
+ photoFrame=0;
  if(document.hidden||modal.open)return;
- for(const el of inFrame){
-  if(busyPhotos.size>=2)break;
-  if(!inView(el))continue;
-  const n=byId(el.dataset.id);
-  if(!n||n.status!=='approved'||!hasPhoto(n))continue;
-  const key=photoKey(n);
-  if(busyPhotos.has(key))continue;
-  inFrame.delete(el);watch?.unobserve(el);
-  busyPhotos.add(key);showPhoto(n,key);
+ const time=performance.now();
+ if(skipUntil>time){afterPause(skipUntil-time);return}
+ const grid=$('#grid .papergrid');
+ if(!grid||!grid.querySelector('.awaitPhoto'))return;
+ const narrow=navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||'');
+ const slots=narrow?2:innerWidth>=940?4:3;
+ const visible=[],next=[];
+ let lastRow=null;
+ const rows=new Map();
+ // Group grid siblings by their unrotated row, including already loaded and
+ // text-only cards. A re-scan cannot advance the look-ahead beyond that row.
+ for(const tile of grid.children){
+  const el=tile.querySelector('button.paper[data-a="read"]');
+  if(!el)continue;
+  const r=el.getBoundingClientRect();
+  if(!r.width||!r.height||r.bottom<=0||r.right<=0||r.left>=innerWidth)continue;
+  const row=tile.offsetTop;
+  if(!rows.has(row))rows.set(row,[]);
+  if(r.top<innerHeight)lastRow=row;
+  if(el.classList.contains('photoCard'))rows.get(row).push(el);
  }
+ if(lastRow===null)return;
+ let below=false;
+ for(const [row,cards] of rows){
+  if(below){next.push(...cards.slice(0,2));break}
+  visible.push(...cards);
+  below=row===lastRow;
+ }
+ function start(cards,max){
+  for(const el of cards){
+   if(busyPhotos.size>=max)return;
+   if(!el.classList.contains('awaitPhoto'))continue;
+   const n=byId(el.dataset.id);
+   if(!n||n.status!=='approved'||!hasPhoto(n))continue;
+   const key=photoKey(n);
+   if(busyPhotos.has(key))continue;
+   busyPhotos.add(key);showPhoto(n,key);
+  }
+ }
+ start(visible,slots);
+ if(narrow||!next.length||busyPhotos.size>=slots)return;
+ if(time<lookAheadAt){afterPause(lookAheadAt-time);return}
+ start(next,Math.min(slots,2));
 }
-window.addEventListener('scroll',queuePhotos,{passive:true});
+window.addEventListener('scroll',()=>{
+ const now=performance.now(),distance=Math.abs(scrollY-lastY);
+ lastY=scrollY;
+ if(distance>Math.max(innerHeight*.23,115))skipUntil=now+90;
+ lookAheadAt=now+135;queuePhotos()
+},{passive:true});
+window.addEventListener('resize',queuePhotos,{passive:true});
 document.addEventListener('visibilitychange',queuePhotos);
 modal.addEventListener('close',queuePhotos);
+if('ResizeObserver' in window)new ResizeObserver(queuePhotos).observe($('#grid'));
 
-function drawGrid(){
- const notes=displayed(),vis=notes.slice(0,pageLimit),have=notes.length;
+function pageLabel(p,pages){
+ return t('第 '+p+' / '+pages+' 页','Page '+p+' of '+pages);
+}
+function pageControls(have,pages){
+ const back=`<button data-a="top" class="wallTop">↑ ${t('回顶部','Back to top')}</button>`;
+ if(pages===1)return `<div class="moreRow"><small>${t(have+' 张便签',have+(have===1?' note':' notes'))}</small>${back}</div>`;
+ const windowSize=Math.min(pages,8),from=Math.max(1,Math.min(pageNo-3,pages-windowSize+1));
+ const dots=Array.from({length:windowSize},(_,i)=>{
+  const p=from+i,label=t('第 '+p+' 页','Page '+p);
+  return `<button class="pagerDot" data-a="page" data-page="${p}" aria-label="${label}" title="${label}"${p===pageNo?' aria-current="page"':''}></button>`;
+ }).join('');
+ const left=t('上一页','Previous page'),right=t('下一页','Next page');
+ return `<div role="navigation" class="moreRow wallPages" aria-label="${t('留言分页','Note pages')}">
+  <div class="pageStrip">
+   <button class="prevPage" data-a="page" data-page="${pageNo-1}" aria-label="${left}" title="${left}" ${pageNo===1?'disabled':''}>${icon('prev')}</button>
+   <div class="pageDots">${dots}</div>
+   <button class="nextPage" data-a="page" data-page="${pageNo+1}" aria-label="${right}" title="${right}" ${pageNo===pages?'disabled':''}>${icon('next')}</button>
+  </div>
+  <div class="pageProgress"><small>${pageLabel(pageNo,pages)}</small>${back}</div>
+ </div>`;
+}
+function turnPage(to){
+ if(!Number.isInteger(to)||to<1||to===pageNo||to>Math.ceil(displayed().length/pageSize))return;
+ pageNo=to;
+ drawGrid(true);
+}
+
+function drawGrid(navigate=false){
+ const notes=displayed(),have=notes.length,pages=Math.max(1,Math.ceil(have/pageSize));
+ pageNo=Math.min(pageNo,pages);
+ const start=(pageNo-1)*pageSize,vis=notes.slice(start,start+pageSize);
  $('#bar .random').disabled=!have;
  const refined=!!(qText||photosOnly||cityChoice||songFilter);
  $('.findToggle').classList.toggle('picked',refined||sortChoice!=='new');
  $('.matchLine').innerHTML=(!loading&&!failed&&(refined||panelOpen))?`<span>${songFilter?esc(songFilter)+' · ':''}${t(have+' 张便签',have+' note'+(have===1?'':'s'))}</span>${refined?`<button data-a="resetFilter">${t('清除筛选','Clear filters')} ×</button>`:''}`:'';
  let body=loading?empty(t('正在取回便签…','Loading notes…')):failed?empty(t('暂时无法加载，请稍后重试。','Unable to load notes. Please try again later.'))+'<button data-a="sync" class="soft retry">'+t('重新连接','Retry')+'</button>':have?vis.map(sticker).join(''):refined?empty(t('没有符合条件的便签。','No notes match these filters.')):filter===-2?empty(t('点开便签，按爱心就能收进这里。','Open a note and tap the heart to save it here.')):filter===1?empty(t('还没有节日便签。','No holiday notes yet.')):invitations();
- $('#grid').innerHTML=`<div class="wrap papergrid">${body}</div>${have?`<div class="moreRow">${vis.length<have?`<button class="soft" data-a="more">${t('再看 '+Math.min(pageSize,have-vis.length)+' 张','Show '+Math.min(pageSize,have-vis.length)+' more')} ${icon('down')}</button>`:''}<small>${vis.length} / ${have}</small><button data-a="top">↑ ${t('回顶部','Back to top')}</button></div>`:''}`
+ const grid=$('#grid'),label=pageLabel(pageNo,pages);
+ const marker=pageNo>1?`<div class="pageMarker" aria-hidden="true">${label}</div>`:'';
+ grid.innerHTML=`${marker}<div class="wrap papergrid" tabindex="-1" role="group" aria-label="${label}">${body}</div>${have&&!loading&&!failed?pageControls(have,pages):''}`;
+ if(navigate){
+  grid.scrollIntoView({block:'start',behavior:'instant'});
+  grid.querySelector('.papergrid').focus({preventScroll:true});
+ }
  observeCards();
 }
 function chartData(){
@@ -1418,8 +1524,9 @@ function sticker(n,k){
  return `<div class="slot" style="--angle:${deg}deg;--lift:${shift}px">
  <button class="paper ${n.color} ${picture?'photoCard ':''}${img||picture?'polaroid':'sticky'}${picture&&!img?' awaitPhoto':''} ${(k%5===2)?'lined':''}" data-a="read" data-id="${esc(n.id)}" aria-label="${esc((picture?t('打开便签和大图','Open note and full photo'):t('打开','Open'))+' '+nameOf(n)+' · '+caption.slice(0,45))}">
  <span class="fasten ${tape?'tape t'+(k%4):'pin'}"></span>
- ${img?`<img draggable="false" class="snap" data-photo="${esc(n.key)}" src="${esc(img)}" alt="${imageAlt(n)}"><span class="caption">${esc(caption)}</span>`:
- picture?`<span class="photoPrint" aria-hidden="true">${icon('photo')}</span><span class="caption">${esc(caption)}</span>`:
+ ${img?`<img draggable="false" class="snap"${photoAttrs(img)} data-photo="${esc(n.key)}" src="${esc(img)}" alt="${imageAlt(n)}"><span class="caption">${esc(caption)}</span>`:
+ picture?`<span class="noteFace"><span class="letterDate">${esc(n.date.replaceAll('-','.'))}</span>${doodle('sun')}<span class="memo">${esc(caption)}</span></span>
+ <span class="noteSong">${n.song?icon('song'):icon('heart')}<span>${esc(n.song||topics()[n.theme])}</span></span>`:
  `<span class="memo">${esc(wallText(n))}</span>`}
  <span class="sig"><span class="author">${esc(nameOf(n))}</span>${n.city?`<span class="city">${esc(n.city)}</span>`:''}</span>
  ${doodle(n.draw)}${favorite(n)?'<span class="saved">'+icon('heart')+'</span>':''}
@@ -1971,7 +2078,7 @@ async function setState(button,state){
    if(state||translationOnly)translationDrafts.delete(id);
    if(!await refresh()){shut();return}
   }else if(!update(d=>{d.states[id]=state||n.status;d.themes[id]=theme}))return;
-  if(state==='approved')filter=-1;
+  if(state==='approved'&&filter!==-1){filter=-1;clearSearch()}
   render();manage(true);modal.scrollTop=prev;
   const label=topics()[theme];
   const message=translationOnly?t('英文译文已更新。','English translation updated.'):{
@@ -2030,7 +2137,7 @@ document.addEventListener('click',e=>{
  case 'filters':panelOpen=!panelOpen;ribbon();drawGrid();if(panelOpen)$('#wallQuery').focus({preventScroll:true});break;
  case 'resetFilter':clearSearch();sortChoice='new';board();break;
  case 'top':window.scrollTo({top:0,behavior:'smooth'});break;
- case 'more':pageLimit+=pageSize;drawGrid();break;
+ case 'page':turnPage(Number(b.dataset.page));break;
  case 'listmore':{const y=modal.scrollTop;previewLimit+=12;manage(route==='admin');modal.scrollTop=y;break}
  case 'restart':if(sample&&confirm(t('重置本机测试留言和收藏？','Reset test notes and favourites on this device?'))){cloud.reset();localStorage.removeItem(dataKey);location.reload()}break;
  case 'stats':openStats();break;
@@ -2061,7 +2168,7 @@ document.addEventListener('click',e=>{
     if(cleanup)showToast(t('留言已移除，照片尚未清理。请联系站长。','Note withdrawn. Please contact the moderator to remove the remaining photo.'))
    }
   });break;
- case 'gotowall':shut();filter=-1;board();$('#wall').scrollIntoView({block:'start'});break;
+ case 'gotowall':shut();filter=-1;clearSearch();board();$('#wall').scrollIntoView({block:'start'});break;
  case 'reset':if(!online&&confirm(t('恢复所有示例留言的初始审核状态？你写的便签会保留。','Restore the sample review statuses? Your own notes will stay.'))&&update(d=>examples.forEach(r=>{delete d.states[r[0]];delete d.themes[r[0]]}))){tab='pending';render();manage(true)}break;
  }
 });
