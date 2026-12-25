@@ -1,0 +1,72 @@
+name: Verified fan archive update
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/dior-f75d96cc5363.yml]
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.repository == 'listentodior/listentodior.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Check base revision
+        run: |
+          test "$(git rev-parse HEAD^)" = "f75d96cc5363b83f0c7a8238bcf260e8d3ab7a7a"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/dior-f75d96cc5363.yml"
+      - name: Prepare data 1
+        run: |
+          cat >> "$RUNNER_TEMP/dior-update.json" <<'DIOR_JSON'
+          {"wall.html":{"before":"b57254a1c53d76d86ae894ee9e74f38feadb6d3299fdc9f42bdfca768a78dd92","after":"692d09f6211d4aba4b54dee8572b9d681f155ac3dba53a4046919e60b3a567df","edits":[[425,522,"1g0WT7YodzdZUvXCH8HUu4k87wkHWHowEB3wG5wXDaA=' 'sha256-b1KjyeBcTV7SSZoGRgKyNas2QSkGT/J0d9XMt7ohlRA"],[409096,409354,"Keep the original full-width 3:4 and 4:3 prints under the paper tape. */\n.photoCard .fasten{height:9cqw;top:-5cqw}\n.photoCard .photoPrint{display:grid;place-items:center;aspect-ratio:3/4;flex:none;color:#af898d;background:linear-gradient(145deg,#f7ebe4,#eee4d7)}\n.photoCard .photoPrint svg{width:15%;height:auto;opacity:.7}\n.photoCar"],[409476,409971,"@media(max-width:455px){.photoCard.polaroid .sig{padding-top:4cqw}"],[655204,655204,"    // Never use moderator or author privileges for images on the public board.\n    const guest=win.supabase.createClient(base.origin,key,{auth:{storageKey:'wall-guest-images',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});\n"],[655232,655232,"    let allowed=new Set();\n    const version=n=>JSON.stringify([n.id,n.revision,n.status,n.path||n.photo_path]);\n"],[655394,655445,"version(n),epoch=sessionEpoch;\n      if(!allowed.has(k))throw failure('WALL_GONE')"],[655589,655589,"n.status==='approved'?guest:"],[655749,655749,"||!allowed.has(k)"],[655903,656525,""],[656827,656827,"allowed.clear();"],[658198,658235,"version));\n      allowed=current"],[658481,658519,"version(row)"],[663686,663697,""],[676121,676210,"function framePhoto(img){"],[676378,676378,"\n\u0024('#grid').addEventListener('load',({target:img})=>{if(img.matches('img.snap'))framePhoto(img)}"],[680606,683766,"A card and its reader share the same authorized photograph. No off-screen\n// prefetch, tiny placeholder photo, persistent copy, or background polling.\nconst canPreview=typeof cloud?.photo==='function';\nconst photoKey=n=>JSON.stringify([n.id,n.revision,n.path,n.status]);\nconst opening=new Map(),inFrame=new Set(),busyPhotos=new Set();\nlet watch,renderTick,observingFallback=false,epoch=0;\nconst inView=el=>{\n if(!el.isConnected)return false;\n const r=el.getBoundingClientRect();\n return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth\n};"],[683791,683808,"if(n.image)return Promise.resolve(n.image);\n const key=photo"],[683996,683996,"function queuePhotos(){\n clearTimeout(renderTick);\n if(!canPreview||document.hidden||modal.open||!inFrame.size)return;\n // A short pause skips cards which only cross the screen during a swipe.\n renderTick=setTimeout(loadVisible,115);\n}\nfunction observeCards(){\n if(!canPreview)return;\n const grid=\u0024('#grid');\n watch?.disconnect();inFrame.clear();\n const targets=grid.querySelectorAll('button.photoCard.awaitPhoto');\n if('IntersectionObserver' in window){\n  watch=new IntersectionObserver((entries,observer)=>{\n   if(observer!==watch)return;\n   for(const {target,isIntersecting} of entries){\n    if(isIntersecting&&target.isConnected)inFrame.add(target);\n    else inFrame.delete(target);\n   }\n   queuePhotos()\n  });\n  for(const el of targets)watch.observe(el);\n }else{\n  for(const el of targets)inFrame.add(el);\n  if(!observingFallback){\n   window.addEventListener('resize',queuePhotos,{passive:true});\n   observingFallback=true;\n  }\n  queuePhotos()\n }\n}\nfunction attachPhoto(n,img){\n const card=[...document.querySelectorAll('#grid .photoCard.awaitPhoto')].find(c=>c.dataset.id===n.id);\n if(!card)return;\n const frame=card.querySelector('.photoPrint');\n if(!frame)return;\n inFrame.delete(card);watch?.unobserve(card);\n img.className='snap';img.draggable=false;img.alt=t('留言附图','Photo with this note');\n framePhoto(img);\n frame.replaceWith(img);card.classList.remove('awaitPhoto');\n}\nasync function showPhoto(n,key){\n const requestEpoch=epoch;\n try{\n  const url=await openPhoto(n);\n  const img=new Image();img.src=url;await img.decode();\n  const now=byId(n.id);\n  if(!now||requestEpoch!==epoch||now.status!=='approved'||!hasPhoto(now)||photoKey(now)!==key)return;\n  now.image=url;attachPhoto(now,img);\n }catch{\n  // No retry loop on a missing or restricted photo. The note stays readable.\n  const now=byId(n.id);\n  if(!now||requestEpoch!==epoch||photoKey(now)!==key)return;\n  const btn=[...document.querySelectorAll('#grid .photoCard.awaitPhoto')].find(c=>c.dataset.id===n.id);\n  if(btn){\n   inFrame.delete(btn);watch?.unobserve(btn);\n   btn.querySelector('.photoPrint')?.remove();\n   btn.classList.remove('p
+          DIOR_JSON
+      - name: Prepare data 2
+        run: |
+          cat >> "$RUNNER_TEMP/dior-update.json" <<'DIOR_JSON'
+          hotoCard','awaitPhoto','polaroid');\n   btn.classList.add('sticky');\n   const caption=btn.querySelector('.caption');if(caption)caption.className='memo';\n  }\n }finally{\n  busyPhotos.delete(key);queuePhotos()\n }\n}\nfunction loadVisible(){\n if(document.hidden||modal.open)return;\n for(const el of inFrame){\n  if(busyPhotos.size>=2)break;\n  if(!inView(el))continue;\n  const n=byId(el.dataset.id);\n  if(!n||n.status!=='approved'||!hasPhoto(n))continue;\n  const key=photoKey(n);\n  if(busyPhotos.has(key))continue;\n  inFrame.delete(el);watch?.unobserve(el);\n  busyPhotos.add(key);showPhoto(n,key);\n }\n}\nwindow.addEventListener('scroll',queuePhotos,{passive:true});\ndocument.addEventListener('visibilitychange',queuePhotos);\nmodal.addEventListener('close',queuePhotos);\n"],[687366,687366,"  if(n.status==='approved')attachPhoto(n,im);\n"],[690652,690677,""],[690888,690907,"||picture?'polaroid':'sticky'}\u0024{picture&&!img?' awaitPhoto':'"],[691315,691315," picture?`<span class=\"photoPrint\" aria-hidden=\"true\">\u0024{icon('photo')}</span><span class=\"caption\">\u0024{esc(caption)}</span>`:\n"],[691384,691493,""],[727136,727726,""],[734136,734154,"epoch++"],[738482,738501,""]]},"admin/index.html":{"before":"96b7f9b260cbcb3aca873a7c95f9d7bb62f1081e06866389a671724ed078b506","after":"3f2dab812df00ceb2ccb48c743b104113832c92a1dab0fff41c3b7f1943f04c0","edits":[[457,468,"692d09f6211"],[539,617,"692d09f6211d#admin\">审核留言</a> · <a href=\"../wall.html?lang=en&amp;v=692d09f6211"]]}}
+          DIOR_JSON
+      - name: Check file names and original and resulting hashes
+        run: |
+          python3 - <<'PY'
+
+          import base64,hashlib,json,os,re
+          from pathlib import Path
+          payload=json.loads((Path(os.environ['RUNNER_TEMP'])/'dior-update.json').read_text().replace('\n',''))
+          def check(c):
+              if not c:raise ValueError('Unexpected name, base version or content')
+          for f,item in payload.items():
+              p=Path(f)
+              check(not p.is_symlink() and not p.parent.is_symlink())
+              if f in ('archive.js','chronology.html','index.html','main.js','main.css','wall.html','admin/index.html'):
+                  old=p.read_bytes()
+                  check(hashlib.sha256(old).hexdigest()==item['before'])
+                  old=old.decode('utf-8')
+                  out=[]
+                  pos=0
+                  for a,b,s in item['edits']:
+                      check(pos<=a<=b<=len(old))
+                      out.extend([old[pos:a],s])
+                      pos=b
+                  data=(''.join(out)+old[pos:]).encode('utf-8')
+              else:
+                  check(re.fullmatch(r'img/[A-Za-z0-9_-]+\.jpg',f) and not p.exists())
+                  data=base64.b64decode(item['jpeg'], validate=True)
+                  check(data.startswith(b'\xff\xd8'))
+              check(hashlib.sha256(data).hexdigest()==item['after'])
+              p.write_bytes(data)
+              print('Verified',f)
+
+          PY
+          node --check main.js
+          node --check archive.js
+      - name: Commit verified public files only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- wall.html admin/index.html
+          git diff --cached --check
+          git commit -m 'Show sharp photo prints only while visible and reuse full images'
+          git push origin HEAD:main
