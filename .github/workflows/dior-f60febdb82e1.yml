@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 2
       - name: Check base revision
         run: |
-          test "$(git rev-parse HEAD^)" = "f60febdb82e13482f37a56a34636289f8c866368"
+          test "$(git rev-parse HEAD^)" = "d486986fc083c9e37130386c9ad53aa2e4be0537"
           test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/dior-f60febdb82e1.yml"
       - name: Prepare data 1
         run: |
@@ -461,6 +461,9 @@ jobs:
                   data=base64.b64decode(item['jpeg'], validate=True)
                   check(data.startswith(b'\xff\xd8'))
               check(hashlib.sha256(data).hexdigest()==item['after'])
+              if f in ('main.js','main.css'):
+                  data=data.rstrip(b'\n')+b'\n'
+                  check(hashlib.sha256(data).hexdigest()=={'main.css':'e531e49d425eae0fd7cadd17f4b06f64f3a5d7d12cc4957fee5bb603742940b6','main.js':'1ccd00742c41fb9a7e10356c14d061935fb954654446dfb82d5c5a4d4351f996'}[f])
               p.write_bytes(data)
               print('Verified',f)
 
